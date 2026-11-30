@@ -31,39 +31,71 @@ const syncGoogleAccount = async (
   } | null,
 ) => {
   if (account.providerId !== "google" || !account.accessToken?.trim()) return;
-  if (!endpointContext) {
-    throw new Error("Google account token sync requires an auth request context.");
-  }
 
-  const user = await endpointContext.context.internalAdapter.findUserById(
-    account.userId,
-  );
-  if (!user?.email) {
-    throw new Error("Google account token sync could not resolve the user.");
-  }
+  try {
+    if (!endpointContext) {
+      throw new Error("Google account token sync requires an auth request context.");
+    }
 
-  await syncGoogleTokensToBackend({
-    email: user.email,
-    accessToken: account.accessToken,
-    accessTokenExpiresAt: account.accessTokenExpiresAt,
-    refreshToken: account.refreshToken,
-  });
+    const user = await endpointContext.context.internalAdapter.findUserById(
+      account.userId,
+    );
+    if (!user?.email) {
+      throw new Error("Google account token sync could not resolve the user.");
+    }
+
+    await syncGoogleTokensToBackend({
+      email: user.email,
+      accessToken: account.accessToken,
+      accessTokenExpiresAt: account.accessTokenExpiresAt,
+      refreshToken: account.refreshToken,
+    });
+  } catch (error) {
+    console.error(
+      "[Better Auth] Google token sync failed after account creation; continuing OAuth sign-in.",
+      {
+        providerId: account.providerId,
+        userId: account.userId,
+        error:
+          error instanceof Error
+            ? { name: error.name, message: error.message, stack: error.stack }
+            : error,
+      },
+    );
+  }
 };
 
 
 export const auth = betterAuth({
-  baseURL: process.env.BETTER_AUTH_URL ,
+  baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
 
   database: pool,
+
+  logger: {
+    level: "warn",
+    log: (level, message, ...args) => {
+      if (level === "error" || level === "warn") {
+        console.error(`[Better Auth] ${level.toUpperCase()}: ${message}`, ...args);
+      }
+    },
+  },
 
   emailAndPassword: {
     enabled: false,
   },
   trustedOrigins: [
-    "*",
-],
-  // "https://inbound-opal.vercel.app/",
+    "https://inboundai.me",
+    "https://www.inboundai.me",
+    "https://inbound-opal.vercel.app",
+    "http://localhost:3000",
+  ],
+  advanced: {
+    crossSubDomainCookies: {
+      enabled: process.env.NODE_ENV === "production",
+      domain: "inboundai.me",
+    },
+  },
 
   socialProviders: {
     google: {

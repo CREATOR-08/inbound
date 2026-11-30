@@ -154,9 +154,12 @@ GOOGLE_CLIENT_SECRET=...
 NEXT_PUBLIC_API_URL=http://localhost:8000
 ```
 
-Production values should use the deployed frontend and backend origins.
-OAuth authorized origins and redirect URIs must exactly match the Better
-Auth configuration. Keep localhost entries for development.
+For production, set `BETTER_AUTH_URL=https://www.inboundai.me`. Better
+Auth trusts both `https://inboundai.me` and `https://www.inboundai.me` and
+shares auth cookies across the `inboundai.me` domain. Configure Google's
+authorized redirect URI as
+`https://www.inboundai.me/api/auth/callback/google`. Keep
+`http://localhost:3000` configured for local development.
 
 > Variable names can differ if the repository's current configuration
 > has been renamed. Check the auth and API client configuration before
