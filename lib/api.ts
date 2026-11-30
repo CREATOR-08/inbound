@@ -36,6 +36,11 @@ export interface InitialEmailSyncResponse {
   history_id?: string | null;
 }
 
+export interface DemoLoginResponse {
+  access_token: string;
+  token_type: "bearer";
+}
+
 export type InitialEmailSyncState =
   | "not_started"
   | "pending"
@@ -151,6 +156,29 @@ const request = async (
 
   return response;
 };
+
+export async function loginWithDemo(baseUrl: string): Promise<DemoLoginResponse> {
+  const response = await request(baseUrl, "/api/auth/demo", {
+    method: "POST",
+  });
+  const payload: unknown = await response.json();
+  if (
+    typeof payload !== "object" ||
+    payload === null ||
+    !("access_token" in payload) ||
+    typeof payload.access_token !== "string" ||
+    !payload.access_token.trim() ||
+    !("token_type" in payload) ||
+    payload.token_type !== "bearer"
+  ) {
+    throw new Error("The demo login response was invalid.");
+  }
+
+  return {
+    access_token: payload.access_token,
+    token_type: payload.token_type,
+  };
+}
 
 const isStringOrNull = (value: unknown): value is string | null =>
   value === null || typeof value === "string";

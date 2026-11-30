@@ -10,9 +10,12 @@ import { authClient } from "@/lib/auth-client";
 
 type OnboardingStep = 1 | 2 | 3 | 4;
 
+const DEMO_USER = { name: "Demo Account", email: "demo@example.com" };
+
 export default function Page() {
   const [step, setStep] = useState<OnboardingStep>(1);
   const [signOutError, setSignOutError] = useState("");
+  const [demoAccessToken, setDemoAccessToken] = useState<string | null>(null);
   const session = authClient.useSession();
 
   // 1. Session check in progress
@@ -26,6 +29,12 @@ export default function Page() {
 
   // 2. Sign-out handler
   async function handleSignOut() {
+    if (demoAccessToken) {
+      setDemoAccessToken(null);
+      setSignOutError("");
+      return;
+    }
+
     const { error } = await authClient.signOut();
 
     if (error) {
@@ -42,6 +51,17 @@ export default function Page() {
     return (
       <Inbox
         user={session.data.user}
+        onSignOut={handleSignOut}
+        signOutError={signOutError}
+      />
+    );
+  }
+
+  if (demoAccessToken) {
+    return (
+      <Inbox
+        user={DEMO_USER}
+        demoAccessToken={demoAccessToken}
         onSignOut={handleSignOut}
         signOutError={signOutError}
       />
@@ -79,7 +99,7 @@ export default function Page() {
   return (
     <GetStarted
       onBack={() => setStep(3)}
-      onAuthSuccess={() => {}}
+      onAuthSuccess={setDemoAccessToken}
     />
   );
 }

@@ -10,36 +10,60 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { ApiError, getApiBaseUrl, loginWithDemo } from "@/lib/api";
 
 interface GetStartedProps {
   onBack: () => void;
-  onAuthSuccess: () => void;
+  onAuthSuccess: (accessToken: string) => void;
 }
 
 export default function GetStarted({
   onBack,
+  onAuthSuccess,
 }: GetStartedProps) {
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDemoSubmitting, setIsDemoSubmitting] = useState(false);
 
   async function handleGoogleSignIn() {
     setErrorMessage("");
     setIsSubmitting(true);
 
-try {
-    await authClient.signIn.social({
-      provider: "google",
-      callbackURL: "/", 
-      errorCallbackURL: "/",
-    });
-  } catch (error) {
-    setErrorMessage(
-      error instanceof Error
-        ? error.message
-        : "Unable to connect. Please try again."
-    );
-    setIsSubmitting(false);
+    try {
+      await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/",
+        errorCallbackURL: "/",
+      });
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Unable to connect. Please try again.",
+      );
+      setIsSubmitting(false);
+    }
   }
+
+  async function handleDemoSignIn() {
+    setErrorMessage("");
+    setIsDemoSubmitting(true);
+
+    try {
+      const { access_token: accessToken } = await loginWithDemo(getApiBaseUrl());
+      onAuthSuccess(accessToken);
+    } catch (error) {
+      setErrorMessage(
+        error instanceof ApiError && error.status === 403
+          ? "Demo mode is disabled on this server."
+          : error instanceof ApiError && error.status === 404
+            ? "The configured demo account could not be found."
+            : error instanceof Error
+              ? error.message
+              : "Unable to start demo mode. Please try again.",
+      );
+      setIsDemoSubmitting(false);
+    }
   }
 
   return (
@@ -93,7 +117,7 @@ try {
           <button
             type="button"
             onClick={handleGoogleSignIn}
-            disabled={isSubmitting}
+            disabled={isSubmitting || isDemoSubmitting}
             className="mt-7 flex w-full items-center justify-center gap-3 rounded-xl bg-white px-5 py-3.5 text-sm font-semibold text-gray-900 transition hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-2 focus:ring-offset-[#080910] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? (
@@ -134,6 +158,21 @@ try {
               : "Continue with Google"}
 
             {!isSubmitting && <ArrowRight size={17} />}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDemoSignIn}
+            disabled={isSubmitting || isDemoSubmitting}
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 px-5 py-3.5 text-sm font-semibold text-gray-200 transition hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-2 focus:ring-offset-[#080910] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isDemoSubmitting && (
+              <span
+                className="h-4 w-4 animate-spin rounded-full border-2 border-gray-500 border-t-white"
+                aria-hidden="true"
+              />
+            )}
+            {isDemoSubmitting ? "Starting demo..." : "Try Demo"}
           </button>
 
           {errorMessage && (

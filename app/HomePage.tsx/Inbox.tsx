@@ -20,11 +20,17 @@ import { authClient } from "@/lib/auth-client";
 
 interface InboxProps {
   user: { name: string; email: string };
+  demoAccessToken?: string;
   onSignOut: () => void;
   signOutError: string;
 }
 
-export default function Inbox({ user, onSignOut, signOutError }: InboxProps) {
+export default function Inbox({
+  user,
+  demoAccessToken,
+  onSignOut,
+  signOutError,
+}: InboxProps) {
   const [selectedThreadId, setSelectedThreadId] = useState("");
   const [currentFilter, setCurrentFilter] = useState<EmailFilter>("ALL");
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
@@ -32,6 +38,13 @@ export default function Inbox({ user, onSignOut, signOutError }: InboxProps) {
 
   const apiBaseUrl = getApiBaseUrl();
   const { getAccessToken: getGoogleToken, invalidateAccessToken } = useGoogleAccessToken();
+  const getAccessToken = useCallback(
+    (forceRefresh = false) =>
+      demoAccessToken
+        ? Promise.resolve(demoAccessToken)
+        : getGoogleToken(forceRefresh),
+    [demoAccessToken, getGoogleToken],
+  );
   const { toast, notify } = useToast();
 
   const reconnectGoogle = useCallback(async () => {
@@ -71,7 +84,7 @@ export default function Inbox({ user, onSignOut, signOutError }: InboxProps) {
     apiBaseUrl,
     accountKey: user.email,
     enabled: true,
-    getAccessToken: getGoogleToken,
+    getAccessToken,
     currentFilter,
   });
 
@@ -86,12 +99,12 @@ export default function Inbox({ user, onSignOut, signOutError }: InboxProps) {
     cacheScope: user.email,
     selectedEmail: activeThread,
     setEmails: setThreads,
-    getAccessToken: getGoogleToken,
+    getAccessToken,
     invalidateAccessToken,
   });
   const emailActions = useEmailActions({
     apiBaseUrl,
-    getAccessToken: getGoogleToken,
+    getAccessToken,
     loadEmailBody,
     setEmails: setThreads,
     notify,
@@ -292,7 +305,7 @@ export default function Inbox({ user, onSignOut, signOutError }: InboxProps) {
 
       <AssistantPanel
         apiBaseUrl={apiBaseUrl}
-        getAccessToken={getGoogleToken}
+        getAccessToken={getAccessToken}
         pageContext={collectAssistantPageContext(currentFilter, activeThread?.id ?? null)}
         availableEmailIds={new Set(threads.map((thread) => thread.id))}
         onOpenEmail={openAssistantActionEmail}
@@ -313,7 +326,7 @@ export default function Inbox({ user, onSignOut, signOutError }: InboxProps) {
         <ScheduleModal
           proposal={emailActions.scheduleProposal}
           apiBaseUrl={apiBaseUrl}
-          getAccessToken={getGoogleToken}
+          getAccessToken={getAccessToken}
           onClose={emailActions.closeScheduleProposal}
           onSuccess={emailActions.confirmScheduledEmail}
         />
