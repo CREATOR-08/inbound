@@ -86,8 +86,6 @@ export const auth = betterAuth({
   },
   trustedOrigins: [
     "https://inboundai.me",
-    "https://www.inboundai.me",
-    "https://inbound-opal.vercel.app",
     "http://localhost:3000",
   ],
   advanced: {

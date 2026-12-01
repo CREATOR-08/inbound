@@ -154,11 +154,10 @@ GOOGLE_CLIENT_SECRET=...
 NEXT_PUBLIC_API_URL=http://localhost:8000
 ```
 
-For production, set `BETTER_AUTH_URL=https://www.inboundai.me`. Better
-Auth trusts both `https://inboundai.me` and `https://www.inboundai.me` and
-shares auth cookies across the `inboundai.me` domain. Configure Google's
-authorized redirect URI as
-`https://www.inboundai.me/api/auth/callback/google`. Keep
+For production, set `BETTER_AUTH_URL=https://inboundai.me`. Better Auth
+trusts `https://inboundai.me` and shares auth cookies across the
+`inboundai.me` domain. Configure Google's authorized redirect URI as
+`https://inboundai.me/api/auth/callback/google`. Keep
 `http://localhost:3000` configured for local development.
 
 > Variable names can differ if the repository's current configuration
@@ -281,7 +280,7 @@ The frontend is deployed on Vercel.
 Production frontend:
 
 ``` text
-https://inbound-opal.vercel.app
+https://inboundai.me
 ```
 
 Production API:

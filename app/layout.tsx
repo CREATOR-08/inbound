@@ -4,8 +4,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://inboundai.me"),
+  alternates: {
+    canonical: "/",
+  },
   title: "Inbound AI",
   description: "A clearer inbox, powered by AI.",
+  openGraph: {
+    type: "website",
+    url: "https://inboundai.me",
+    siteName: "Inbound AI",
+    title: "Inbound AI",
+    description: "A clearer inbox, powered by AI.",
+  },
 };
 
 export default function RootLayout({
