@@ -10,11 +10,16 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
-import { ApiError, getApiBaseUrl, loginWithDemo } from "@/lib/api";
+import {
+  ApiError,
+  getApiBaseUrl,
+  loginWithDemo,
+  type DemoLoginResponse,
+} from "@/lib/api";
 
 interface GetStartedProps {
   onBack: () => void;
-  onAuthSuccess: (accessToken: string) => void;
+  onAuthSuccess: (demoLogin: DemoLoginResponse) => void;
 }
 
 export default function GetStarted({
@@ -50,8 +55,8 @@ export default function GetStarted({
     setIsDemoSubmitting(true);
 
     try {
-      const { access_token: accessToken } = await loginWithDemo(getApiBaseUrl());
-      onAuthSuccess(accessToken);
+      const demoLogin = await loginWithDemo(getApiBaseUrl());
+      onAuthSuccess(demoLogin);
     } catch (error) {
       setErrorMessage(
         error instanceof ApiError && error.status === 403

@@ -39,6 +39,7 @@ export interface InitialEmailSyncResponse {
 export interface DemoLoginResponse {
   access_token: string;
   token_type: "bearer";
+  email: string;
 }
 
 export type InitialEmailSyncState =
@@ -168,6 +169,9 @@ export async function loginWithDemo(baseUrl: string): Promise<DemoLoginResponse>
     !("access_token" in payload) ||
     typeof payload.access_token !== "string" ||
     !payload.access_token.trim() ||
+    !("email" in payload) ||
+    typeof payload.email !== "string" ||
+    !payload.email.trim() ||
     !("token_type" in payload) ||
     payload.token_type !== "bearer"
   ) {
@@ -177,6 +181,7 @@ export async function loginWithDemo(baseUrl: string): Promise<DemoLoginResponse>
   return {
     access_token: payload.access_token,
     token_type: payload.token_type,
+    email: payload.email,
   };
 }
 

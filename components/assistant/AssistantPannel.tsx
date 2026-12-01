@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Minus, Sparkles, Square, Trash2, X } from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import type {
   AssistantCommandRequest,
   AssistantConversationMessage,
@@ -650,7 +652,19 @@ export default function AssistantPanel({
                           }`}
                         role={message.role === "assistant" && isApplicationError(message.status) ? "alert" : undefined}
                       >
-                        {message.content || (message.streaming ? "Thinking…" : "")}
+                        {message.role === "assistant" ? (
+                          message.content ? (
+                            <div className="prose prose-invert prose-sm max-w-none leading-6 prose-p:my-2 prose-headings:my-3 prose-ul:my-2 prose-ol:my-2 prose-li:my-0 prose-a:text-violet-300 prose-strong:text-slate-100">
+                              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                {message.content}
+                              </ReactMarkdown>
+                            </div>
+                          ) : message.streaming ? (
+                            "Thinking…"
+                          ) : null
+                        ) : (
+                          message.content || (message.streaming ? "Thinking…" : "")
+                        )}
                         {message.streaming && (
                           <span
                             aria-label="Assistant is typing"

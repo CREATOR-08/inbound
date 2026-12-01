@@ -7,15 +7,14 @@ import PriorityInbox from "@/components/intro.tsx/PriorityInbox";
 import GetStarted from "@/components/intro.tsx/GetStarted";
 import Inbox from "./HomePage.tsx/Inbox";
 import { authClient } from "@/lib/auth-client";
+import type { DemoLoginResponse } from "@/lib/api";
 
 type OnboardingStep = 1 | 2 | 3 | 4;
-
-const DEMO_USER = { name: "Demo Account", email: "demo@example.com" };
 
 export default function Page() {
   const [step, setStep] = useState<OnboardingStep>(1);
   const [signOutError, setSignOutError] = useState("");
-  const [demoAccessToken, setDemoAccessToken] = useState<string | null>(null);
+  const [demoSession, setDemoSession] = useState<DemoLoginResponse | null>(null);
   const session = authClient.useSession();
 
   // 1. Session check in progress
@@ -29,8 +28,8 @@ export default function Page() {
 
   // 2. Sign-out handler
   async function handleSignOut() {
-    if (demoAccessToken) {
-      setDemoAccessToken(null);
+    if (demoSession) {
+      setDemoSession(null);
       setSignOutError("");
       return;
     }
@@ -57,11 +56,11 @@ export default function Page() {
     );
   }
 
-  if (demoAccessToken) {
+  if (demoSession) {
     return (
       <Inbox
-        user={DEMO_USER}
-        demoAccessToken={demoAccessToken}
+        user={{ name: "Demo Account", email: demoSession.email }}
+        demoAccessToken={demoSession.access_token}
         onSignOut={handleSignOut}
         signOutError={signOutError}
       />
@@ -99,7 +98,7 @@ export default function Page() {
   return (
     <GetStarted
       onBack={() => setStep(3)}
-      onAuthSuccess={setDemoAccessToken}
+      onAuthSuccess={setDemoSession}
     />
   );
 }
