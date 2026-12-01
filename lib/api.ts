@@ -143,6 +143,7 @@ const request = async (
 
   const response = await fetch(getEndpoint(baseUrl, path), {
     ...init,
+    credentials: "include",
     headers,
   });
 

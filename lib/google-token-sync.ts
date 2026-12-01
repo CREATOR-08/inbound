@@ -25,6 +25,7 @@ export async function syncGoogleTokensToBackend(
 
   const response = await fetch(syncUrl, {
     method: "PUT",
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
       "X-Google-Token-Sync-Secret": syncSecret,

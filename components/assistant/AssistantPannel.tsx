@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { Minus, Sparkles, Square, Trash2, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -54,6 +55,52 @@ type AssistantPanelProps = {
 };
 
 const MAX_HISTORY_MESSAGES = 20;
+const DEFAULT_ASSISTANT_WIDTH = 380;
+const MIN_ASSISTANT_WIDTH = 320;
+const MAX_ASSISTANT_WIDTH = 640;
+const ASSISTANT_WIDTH_STORAGE_KEY = "inbound.ai-assistant-width";
+const ASSISTANT_WIDTH_CHANGE_EVENT = "inbound:assistant-width-change";
+
+const getMaxAssistantWidth = () =>
+  Math.max(
+    MIN_ASSISTANT_WIDTH,
+    Math.min(MAX_ASSISTANT_WIDTH, Math.floor(window.innerWidth / 2)),
+  );
+
+const clampAssistantWidth = (width: number, maxWidth: number) =>
+  Math.max(MIN_ASSISTANT_WIDTH, Math.min(width, maxWidth));
+
+const getAssistantWidthSnapshot = () => {
+  const storedWidth = window.localStorage.getItem(ASSISTANT_WIDTH_STORAGE_KEY);
+  if (storedWidth === null) return DEFAULT_ASSISTANT_WIDTH;
+  const parsedWidth = Number(storedWidth);
+  return Number.isFinite(parsedWidth)
+    ? clampAssistantWidth(parsedWidth, getMaxAssistantWidth())
+    : DEFAULT_ASSISTANT_WIDTH;
+};
+
+const getAssistantWidthServerSnapshot = () => DEFAULT_ASSISTANT_WIDTH;
+
+const subscribeToAssistantWidth = (onChange: () => void) => {
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === ASSISTANT_WIDTH_STORAGE_KEY || event.key === null) {
+      onChange();
+    }
+  };
+  window.addEventListener("storage", handleStorage);
+  window.addEventListener(ASSISTANT_WIDTH_CHANGE_EVENT, onChange);
+  window.addEventListener("resize", onChange);
+  return () => {
+    window.removeEventListener("storage", handleStorage);
+    window.removeEventListener(ASSISTANT_WIDTH_CHANGE_EVENT, onChange);
+    window.removeEventListener("resize", onChange);
+  };
+};
+
+const persistAssistantWidth = (width: number) => {
+  window.localStorage.setItem(ASSISTANT_WIDTH_STORAGE_KEY, String(width));
+  window.dispatchEvent(new Event(ASSISTANT_WIDTH_CHANGE_EVENT));
+};
 
 const isRetryableError = (error: unknown) =>
   error instanceof AssistantApiError &&
@@ -256,6 +303,13 @@ export default function AssistantPanel({
   const requestController = useRef<AbortController | null>(null);
   const conversationEnd = useRef<HTMLDivElement | null>(null);
   const submittedWorkflowApprovals = useRef(new Set<string>());
+  const resizeCleanup = useRef<((updateState?: boolean) => void) | null>(null);
+  const [isResizing, setIsResizing] = useState(false);
+  const assistantWidth = useSyncExternalStore(
+    subscribeToAssistantWidth,
+    getAssistantWidthSnapshot,
+    getAssistantWidthServerSnapshot,
+  );
 
   useEffect(() => {
     conversationEnd.current?.scrollIntoView({ behavior: "smooth" });
@@ -264,9 +318,58 @@ export default function AssistantPanel({
   useEffect(
     () => () => {
       requestController.current?.abort();
+      resizeCleanup.current?.(false);
     },
     [],
   );
+
+  const startResize = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (window.innerWidth < 768) return;
+    event.preventDefault();
+    resizeCleanup.current?.();
+
+    const pointerId = event.pointerId;
+    const startX = event.clientX;
+    const startWidth = assistantWidth;
+    const previousCursor = document.body.style.cursor;
+    const previousUserSelect = document.body.style.userSelect;
+    setIsResizing(true);
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+
+    const handlePointerMove = (moveEvent: PointerEvent) => {
+      if (moveEvent.pointerId !== pointerId) return;
+      persistAssistantWidth(
+        clampAssistantWidth(
+          startWidth + startX - moveEvent.clientX,
+          getMaxAssistantWidth(),
+        ),
+      );
+    };
+
+    const cleanup = (updateState = true) => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
+      document.body.style.cursor = previousCursor;
+      document.body.style.userSelect = previousUserSelect;
+      if (updateState) setIsResizing(false);
+      if (resizeCleanup.current === cleanup) resizeCleanup.current = null;
+    };
+
+    const handlePointerUp = (upEvent: PointerEvent) => {
+      if (upEvent.pointerId === pointerId) cleanup();
+    };
+
+    resizeCleanup.current = cleanup;
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
+  };
+
+  const assistantPanelStyle = {
+    "--assistant-panel-width": `${assistantWidth}px`,
+  } as CSSProperties;
 
   const submitRequest = async (
     payload: AssistantCommandRequest,
@@ -475,9 +578,35 @@ export default function AssistantPanel({
       <aside
         aria-label="AI Assistant"
         aria-hidden={!isOpen}
-        className={`fixed inset-y-0 right-0 z-40 flex h-dvh w-[min(380px,100vw)] flex-col border-l border-white/[0.08] bg-[#0d0e14] text-slate-100 shadow-2xl shadow-black/40 ${isOpen ? "" : "hidden"
-          }`}
+        style={assistantPanelStyle}
+        className={`fixed inset-y-0 right-0 z-40 flex h-dvh w-full flex-col border-l border-white/[0.08] bg-[#0d0e14] text-slate-100 shadow-2xl shadow-black/40 md:relative md:inset-auto md:h-full md:w-[var(--assistant-panel-width)] md:shrink-0 md:transition-[width] md:duration-200 md:ease-in-out ${
+          isOpen ? "" : "hidden"
+        } ${isResizing ? "select-none md:transition-none" : ""}`}
       >
+        <div
+          role="separator"
+          aria-label="Resize AI assistant"
+          aria-orientation="vertical"
+          aria-valuemin={MIN_ASSISTANT_WIDTH}
+          aria-valuemax={MAX_ASSISTANT_WIDTH}
+          aria-valuenow={assistantWidth}
+          tabIndex={0}
+          onPointerDown={startResize}
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+            event.preventDefault();
+            const direction = event.key === "ArrowLeft" ? 1 : -1;
+            persistAssistantWidth(
+              clampAssistantWidth(
+                assistantWidth + direction * 16,
+                getMaxAssistantWidth(),
+              ),
+            );
+          }}
+          className="group absolute inset-y-0 -left-1.5 z-50 hidden w-3 cursor-col-resize touch-none md:block"
+        >
+          <div className="mx-auto h-full w-px bg-transparent transition-colors group-hover:bg-violet-400/70 group-active:bg-violet-300" />
+        </div>
         {/* Header */}
         <div className="flex h-[68px] shrink-0 items-center justify-between border-b border-white/[0.08] px-4 sm:px-5">
           <div className="flex items-center gap-3">

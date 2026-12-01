@@ -20,13 +20,15 @@ import {
 interface GetStartedProps {
   onBack: () => void;
   onAuthSuccess: (demoLogin: DemoLoginResponse) => void;
+  initialErrorMessage?: string;
 }
 
 export default function GetStarted({
   onBack,
   onAuthSuccess,
+  initialErrorMessage = "",
 }: GetStartedProps) {
-  const [errorMessage, setErrorMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState(initialErrorMessage);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDemoSubmitting, setIsDemoSubmitting] = useState(false);
 

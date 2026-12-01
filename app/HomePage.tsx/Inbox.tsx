@@ -235,8 +235,8 @@ export default function Inbox({
   };
 
   return (
-    <>
-      <main className="relative flex h-screen w-screen overflow-hidden bg-[#0b0c12] font-sans text-slate-100">
+    <div className="flex h-screen w-full min-w-0">
+      <main className="relative flex h-full min-w-0 flex-1 overflow-hidden bg-[#0b0c12] font-sans text-slate-100">
         {activeThread && (syncError || emailError) && (
           <div
             role="alert"
@@ -333,6 +333,6 @@ export default function Inbox({
       )}
 
       <Toast toast={toast} />
-    </>
+    </div>
   );
 }

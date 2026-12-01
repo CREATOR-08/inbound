@@ -205,6 +205,7 @@ export async function sendAssistantCommand(
       `${baseUrl.replace(/\/+$/, "").replace(/\/api(?:\/v1)?$/i, "")}/api/v1/assistant/command`,
       {
         method: "POST",
+        credentials: "include",
         headers: {
           Authorization: `Bearer ${accessToken}`,
           "Content-Type": "application/json",
@@ -256,6 +257,7 @@ export async function sendAssistantCommandStream(
       `${baseUrl.replace(/\/+$/, "").replace(/\/api(?:\/v1)?$/i, "")}/api/v1/assistant/command/stream`,
       {
         method: "POST",
+        credentials: "include",
         headers: {
           Authorization: `Bearer ${accessToken}`,
           "Content-Type": "application/json",

@@ -84,11 +84,20 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: false,
   },
+  session: {
+    expiresIn: 60 * 60 * 24 * 7,
+  },
   trustedOrigins: [
     "https://inboundai.me",
     "http://localhost:3000",
   ],
   advanced: {
+    useSecureCookies: true,
+    defaultCookieAttributes: {
+      httpOnly: true,
+      secure: true,
+      sameSite: "none",
+    },
     crossSubDomainCookies: {
       enabled: process.env.NODE_ENV === "production",
       domain: "inboundai.me",

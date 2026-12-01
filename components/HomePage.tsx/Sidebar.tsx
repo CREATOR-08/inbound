@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   Archive,
   CalendarDays,
@@ -50,6 +51,7 @@ export default function Sidebar({
   onSignOut,
   signOutError,
 }: SidebarProps) {
+  const [isExpanded, setIsExpanded] = useState(false);
   const initials = (user.name || user.email || "U")
     .split(/[\s@]/)
     .filter(Boolean)
@@ -59,12 +61,28 @@ export default function Sidebar({
     .toUpperCase();
 
   return (
-    <aside className="relative z-20 flex h-full w-14 shrink-0 flex-col overflow-hidden border-r border-white/[0.07] bg-[#090a10] sm:w-16 md:w-60">
-      <div className="flex min-h-16 items-center justify-center gap-3 overflow-hidden border-b border-white/[0.07] px-3 md:justify-start md:px-5">
+    <aside
+      onMouseEnter={() => {
+        if (window.matchMedia("(min-width: 768px)").matches) setIsExpanded(true);
+      }}
+      onMouseLeave={() => setIsExpanded(false)}
+      className={`relative z-20 flex h-full w-14 shrink-0 flex-col overflow-hidden border-r border-white/[0.07] bg-[#090a10] transition-[width] duration-200 ease-in-out sm:w-16 md:w-16 ${
+        isExpanded ? "md:w-60" : ""
+      }`}
+    >
+      <div
+        className={`flex min-h-16 items-center gap-3 overflow-hidden border-b border-white/[0.07] px-3 ${
+          isExpanded ? "justify-start md:px-5" : "justify-center"
+        }`}
+      >
         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-violet-600">
           <Sparkles className="h-4 w-4 text-white" />
         </div>
-        <span className="hidden whitespace-nowrap text-sm font-semibold tracking-tight text-white md:inline">
+        <span
+          className={`overflow-hidden whitespace-nowrap text-sm font-semibold tracking-tight text-white transition-[max-width,opacity] duration-200 ${
+            isExpanded ? "max-w-40 opacity-100" : "max-w-0 opacity-0"
+          }`}
+        >
           Inbound AI
         </span>
       </div>
@@ -79,17 +97,31 @@ export default function Sidebar({
               onClick={() => onSelectFilter(id)}
               aria-current={selected ? "page" : undefined}
               title={label}
-              className={`relative flex h-10 w-full items-center justify-center gap-3 overflow-hidden rounded-lg px-2 transition-colors md:justify-start md:px-3 ${
+              className={`relative flex h-10 w-full items-center gap-3 overflow-hidden rounded-lg px-2 transition-colors ${
+                isExpanded ? "justify-start md:px-3" : "justify-center"
+              } ${
                 selected
                   ? "bg-violet-500/[0.12] text-violet-200 before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-violet-400"
                   : "text-slate-400 hover:bg-white/[0.045] hover:text-slate-100"
               }`}
             >
               <Icon className="h-[17px] w-[17px] shrink-0" strokeWidth={1.8} />
-              <span className="hidden min-w-0 flex-1 whitespace-nowrap text-left text-[13px] font-medium md:inline">
+              <span
+                className={`overflow-hidden whitespace-nowrap text-left text-[13px] font-medium transition-[max-width,opacity] duration-200 ${
+                  isExpanded
+                    ? "max-w-36 flex-1 opacity-100"
+                    : "max-w-0 opacity-0"
+                }`}
+              >
                 {label}
               </span>
-              <span className="hidden min-w-4 text-right text-[11px] tabular-nums text-slate-500 md:inline">
+              <span
+                className={`min-w-0 overflow-hidden whitespace-nowrap text-right text-[11px] tabular-nums text-slate-500 transition-[max-width,opacity] duration-200 ${
+                  isExpanded
+                    ? "max-w-12 opacity-100"
+                    : "max-w-0 opacity-0"
+                }`}
+              >
                 {counts[id] > 0 ? counts[id] : ""}
               </span>
             </button>
@@ -99,17 +131,36 @@ export default function Sidebar({
 
       <div className="overflow-hidden border-t border-white/[0.07] p-1.5 sm:p-2">
         {signOutError && (
-          <p role="alert" className="mb-2 hidden whitespace-normal px-2 text-[11px] text-rose-300 md:block">
+          <p
+            role="alert"
+            className={`mb-2 overflow-hidden whitespace-nowrap px-2 text-[11px] text-rose-300 transition-[max-height,opacity] duration-200 ${
+              isExpanded ? "max-h-12 opacity-100" : "max-h-0 opacity-0"
+            }`}
+          >
             {signOutError}
           </p>
         )}
-        <div className="flex flex-col items-center gap-1 overflow-hidden rounded-xl px-0.5 py-1 md:h-12 md:flex-row md:gap-3 md:px-2 md:py-0">
+        <div
+          className={`flex flex-col items-center gap-1 overflow-hidden rounded-xl px-0.5 py-1 md:px-2 ${
+            isExpanded
+              ? "md:h-12 md:flex-row md:gap-3 md:py-0"
+              : "md:h-auto md:flex-col md:gap-1 md:py-1"
+          }`}
+        >
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-violet-400/20 bg-violet-500/10 text-[11px] font-semibold text-violet-200">
             {initials}
           </div>
-          <div className="hidden min-w-0 flex-1 md:block">
-            <p className="truncate text-xs font-medium text-slate-200">{user.name || "Account"}</p>
-            <p className="truncate text-[10px] text-slate-500">{user.email}</p>
+          <div
+            className={`hidden min-w-0 overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-200 md:block ${
+              isExpanded ? "max-w-32 flex-1 opacity-100" : "max-w-0 opacity-0"
+            }`}
+          >
+            <p className="overflow-hidden whitespace-nowrap text-ellipsis text-xs font-medium text-slate-200">
+              {user.name || "Account"}
+            </p>
+            <p className="overflow-hidden whitespace-nowrap text-ellipsis text-[10px] text-slate-500">
+              {user.email}
+            </p>
           </div>
           <button
             type="button"

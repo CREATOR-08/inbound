@@ -7,6 +7,7 @@ test("logs in to demo without a request body and returns the account identity", 
   globalThis.fetch = async (url, init) => {
     assert.equal(url, "http://localhost:8000/api/auth/demo");
     assert.equal(init.method, "POST");
+    assert.equal(init.credentials, "include");
     assert.equal(init.body, undefined);
     return new Response(
       JSON.stringify({

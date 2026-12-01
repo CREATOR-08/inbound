@@ -78,7 +78,9 @@ export default function Page() {
                 op: "test",
               },
               async () => {
-                const res = await fetch("/api/sentry-example-api");
+                const res = await fetch("/api/sentry-example-api", {
+                  credentials: "include",
+                });
                 if (!res.ok) {
                   setHasSentError(true);
                 }
