@@ -87,7 +87,7 @@ export default function Sidebar({
         </span>
       </div>
 
-      <nav aria-label="Email folders" className="mt-4 flex-1 space-y-1 px-1.5 sm:px-2">
+      <nav aria-label="Email folders" className="mt-3 flex-1 space-y-1.5 px-2">
         {navItems.map(({ id, label, icon: Icon }) => {
           const selected = currentFilter === id;
           return (
@@ -97,7 +97,7 @@ export default function Sidebar({
               onClick={() => onSelectFilter(id)}
               aria-current={selected ? "page" : undefined}
               title={label}
-              className={`relative flex h-10 w-full items-center gap-3 overflow-hidden rounded-lg px-2 transition-colors ${
+              className={`relative flex h-11 w-full items-center gap-3 overflow-hidden rounded-lg px-2 transition-colors ${
                 isExpanded ? "justify-start md:px-3" : "justify-center"
               } ${
                 selected
@@ -129,7 +129,7 @@ export default function Sidebar({
         })}
       </nav>
 
-      <div className="overflow-hidden border-t border-white/[0.07] p-1.5 sm:p-2">
+      <div className="overflow-hidden border-t border-white/[0.07] p-2">
         {signOutError && (
           <p
             role="alert"
@@ -141,13 +141,13 @@ export default function Sidebar({
           </p>
         )}
         <div
-          className={`flex flex-col items-center gap-1 overflow-hidden rounded-xl px-0.5 py-1 md:px-2 ${
+          className={`flex flex-col items-center gap-2 overflow-hidden rounded-xl px-0 py-1 md:px-2 ${
             isExpanded
               ? "md:h-12 md:flex-row md:gap-3 md:py-0"
-              : "md:h-auto md:flex-col md:gap-1 md:py-1"
+              : "md:h-auto md:flex-col md:gap-2 md:py-1"
           }`}
         >
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-violet-400/20 bg-violet-500/10 text-[11px] font-semibold text-violet-200">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-violet-400/20 bg-violet-500/10 text-[11px] font-semibold text-violet-200">
             {initials}
           </div>
           <div
@@ -162,24 +162,30 @@ export default function Sidebar({
               {user.email}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onReconnectGoogle}
-            aria-label="Reconnect Google"
-            title="Reconnect Google"
-            className="shrink-0 rounded-lg p-2 text-slate-500 transition-colors hover:bg-white/5 hover:text-violet-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+          <div
+            className={`flex items-center justify-center ${
+              isExpanded ? "ml-auto gap-1" : "gap-1"
+            }`}
           >
-            <RefreshCw className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={onSignOut}
-            aria-label="Sign out"
-            title="Sign out"
-            className="shrink-0 rounded-lg p-2 text-slate-500 transition-colors hover:bg-white/5 hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
-          >
-            <LogOut className="h-4 w-4" />
-          </button>
+            <button
+              type="button"
+              onClick={onReconnectGoogle}
+              aria-label="Reconnect Google"
+              title="Reconnect Google"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-white/5 hover:text-violet-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+            >
+              <RefreshCw className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={onSignOut}
+              aria-label="Sign out"
+              title="Sign out"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-white/5 hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </div>
     </aside>
