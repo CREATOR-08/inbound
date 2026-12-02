@@ -82,6 +82,12 @@ export class InitialEmailSyncRegistry {
     return true;
   }
 
+  resetStartRequested(key: string) {
+    const snapshot = this.getSnapshot(key);
+    if (!snapshot.startRequested) return;
+    this.update(key, { ...snapshot, startRequested: false });
+  }
+
   runInitialization(key: string, initialize: () => Promise<void>) {
     const account = this.getAccount(key);
     if (account.initialization) return account.initialization;
@@ -108,6 +114,12 @@ export class InitialEmailSyncRegistry {
 
     const request = Promise.resolve().then(refresh);
     account.completionRefreshes.set(completionKey, request);
+    const clearRefresh = () => {
+      if (account.completionRefreshes.get(completionKey) === request) {
+        account.completionRefreshes.delete(completionKey);
+      }
+    };
+    void request.then(clearRefresh, clearRefresh);
     return request;
   }
 

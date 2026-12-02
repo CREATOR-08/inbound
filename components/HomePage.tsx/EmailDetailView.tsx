@@ -28,7 +28,7 @@ interface EmailDetailViewProps {
   onArchive: () => void;
   onMarkRead: () => void;
   onDelete: () => void;
-  onSchedule: () => void;
+  onSchedule: (thread: EmailThread) => void;
   isScheduling: boolean;
   isScheduled: boolean;
   replyDraft: ReplyDraft | null;
@@ -390,7 +390,7 @@ export default function EmailDetailView({
           ) : (
             <button
               type="button"
-              onClick={onSchedule}
+              onClick={() => onSchedule(thread)}
               disabled={isScheduling}
               title="Schedule meeting"
               className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-violet-500 disabled:cursor-wait disabled:opacity-60"

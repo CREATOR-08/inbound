@@ -121,6 +121,14 @@ test("keeps a shared one-shot start guard across account state updates", () => {
   assert.equal(registry.markStartRequested("account"), false);
 });
 
+test("releases the start guard when a request is aborted", () => {
+  const registry = new InitialEmailSyncRegistry();
+
+  assert.equal(registry.markStartRequested("account"), true);
+  registry.resetStartRequested("account");
+  assert.equal(registry.markStartRequested("account"), true);
+});
+
 test("retains initial eligibility after the backend reports the completed account as existing", () => {
   const registry = new InitialEmailSyncRegistry();
 
@@ -168,6 +176,19 @@ test("runs one inbox refresh for completion reported by both callers", async () 
     registry.runCompletionRefresh("account", "initial", refresh),
   ]);
   assert.equal(refreshes, 1);
+});
+
+test("allows completion refreshes again after the previous refresh settles", async () => {
+  const registry = new InitialEmailSyncRegistry();
+  let refreshes = 0;
+  const refresh = async () => {
+    refreshes += 1;
+  };
+
+  await registry.runCompletionRefresh("account", "initial", refresh);
+  await registry.runCompletionRefresh("account", "initial", refresh);
+
+  assert.equal(refreshes, 2);
 });
 
 test("polls sequentially until completion and stops on failure", async () => {

@@ -79,6 +79,18 @@ export const isoToIstDateTimeInput = (value: string): string => {
   return `${String(fields.year).padStart(4, "0")}-${pad(fields.month)}-${pad(fields.day)}T${pad(fields.hour)}:${pad(fields.minute)}`;
 };
 
+export const getCalendarProposalDateTimeInput = (
+  value: string,
+  date: string | null | undefined,
+  fallbackTime: string,
+): string => {
+  const dateTime = isoToIstDateTimeInput(value);
+  if (dateTime) return dateTime;
+  return date && /^\d{4}-\d{2}-\d{2}$/.test(date)
+    ? `${date}T${fallbackTime}`
+    : "";
+};
+
 export const istDateTimeInputToIso = (value: string): string | null => {
   const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
   if (!match) return null;

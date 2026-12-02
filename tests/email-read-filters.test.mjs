@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   fetchEmails,
+  extractSchedule,
   markEmailRead,
   markEmailUnread,
   updateEmailReadStatus,
@@ -95,6 +96,52 @@ test("fetchEmails requests backend with query parameters based on filter options
       // 6. Fetch status=all
       await fetchEmails("http://localhost:8000", "token-1", { status: "all" });
       assert.equal(calls[5].url, "http://localhost:8000/api/v1/emails");
+    },
+  );
+});
+
+test("fetchEmails forwards an AbortSignal to the request", async () => {
+  const controller = new AbortController();
+
+  await withFetch(
+    async (_url, init) => {
+      assert.equal(init.signal, controller.signal);
+      return new Response(JSON.stringify([]), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    },
+    async () => {
+      await fetchEmails(
+        "http://localhost:8000",
+        "token-1",
+        undefined,
+        controller.signal,
+      );
+    },
+  );
+});
+
+test("extractSchedule sends the email timestamp as the reference anchor", async () => {
+  const receivedAt = "2026-12-02T03:30:00.000Z";
+
+  await withFetch(
+    async (url, init) => {
+      assert.equal(url, "http://localhost:8000/api/v1/actions/schedule");
+      assert.equal(init.method, "POST");
+      assert.deepEqual(JSON.parse(init.body), {
+        email_id: "email-1",
+        received_at: receivedAt,
+      });
+      return new Response("{}", { status: 200 });
+    },
+    async () => {
+      await extractSchedule(
+        "http://localhost:8000",
+        "token-1",
+        "email-1",
+        receivedAt,
+      );
     },
   );
 });

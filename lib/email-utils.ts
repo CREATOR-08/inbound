@@ -38,6 +38,10 @@ export const isScheduleExtractionResponse = (
     typeof event.draft_id === "string" &&
     "title" in event &&
     typeof event.title === "string" &&
+    (!("date" in event) ||
+      event.date === null ||
+      (typeof event.date === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(event.date))) &&
     "start_time" in event &&
     typeof event.start_time === "string" &&
     "end_time" in event &&

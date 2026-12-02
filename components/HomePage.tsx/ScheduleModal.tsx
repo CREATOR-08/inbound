@@ -11,7 +11,7 @@ import { confirmCalendarEvent } from "@/lib/api";
 import { getScheduleClarification } from "@/lib/email-utils";
 import {
   formatIstCalendarDateTime,
-  isoToIstDateTimeInput,
+  getCalendarProposalDateTimeInput,
   istDateTimeInputToIso,
 } from "@/lib/calendar-time";
 
@@ -71,8 +71,12 @@ export default function ScheduleModal({
   onSuccess,
 }: ScheduleModalProps) {
   const [title, setTitle] = useState(proposal.title);
-  const [startTime, setStartTime] = useState(() => isoToIstDateTimeInput(proposal.start_time));
-  const [endTime, setEndTime] = useState(() => isoToIstDateTimeInput(proposal.end_time));
+  const [startTime, setStartTime] = useState(() =>
+    getCalendarProposalDateTimeInput(proposal.start_time, proposal.date, "10:00"),
+  );
+  const [endTime, setEndTime] = useState(() =>
+    getCalendarProposalDateTimeInput(proposal.end_time, proposal.date, "10:30"),
+  );
   const [attendees, setAttendees] = useState(proposal.attendees);
   const [attendeeInput, setAttendeeInput] = useState("");
   const [error, setError] = useState("");

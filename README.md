@@ -193,6 +193,13 @@ npm run build
 Run the scripts that are actually defined in `package.json`; the
 commands above assume the usual Next.js project scripts.
 
+### End-to-end tests
+
+Install the Playwright browser once with `npx playwright install chromium`,
+then run `npx playwright test`. The Playwright config starts the local
+frontend, and the tests mock API responses so they do not call the live
+backend.
+
 ## Backend integration
 
 The frontend uses the backend API for authenticated email and assistant

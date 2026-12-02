@@ -22,6 +22,7 @@ export type EmailFilter =
 export interface CalendarEventDraft {
   draft_id: string;
   title: string;
+  date?: string | null;
   start_time: string;
   end_time: string;
   status: "PENDING" | "APPROVED" | "CANCELLED";

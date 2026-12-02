@@ -44,3 +44,10 @@ next-env.d.ts
 
 # Sentry Config File
 .env.sentry-build-plugin
+
+
+# Playwright MCP runtime logs & snapshots
+.playwright-mcp/
+playwright-report/
+test-results/
+

@@ -2,9 +2,22 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   formatIstCalendarDateTime,
+  getCalendarProposalDateTimeInput,
   isoToIstDateTimeInput,
   istDateTimeInputToIso,
 } from "../lib/calendar-time.ts";
+
+test("uses a resolved date with editable default times when extraction omits clock times", () => {
+  assert.equal(
+    getCalendarProposalDateTimeInput("", "2026-12-03", "10:00"),
+    "2026-12-03T10:00",
+  );
+  assert.equal(
+    getCalendarProposalDateTimeInput("", "2026-12-03", "10:30"),
+    "2026-12-03T10:30",
+  );
+  assert.equal(getCalendarProposalDateTimeInput("", null, "10:00"), "");
+});
 
 test("converts an ISO timestamp to an IST input value and back to the same instant", () => {
   const inputValue = isoToIstDateTimeInput("2026-10-31T20:05:00+05:30");

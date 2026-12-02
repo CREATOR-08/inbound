@@ -261,6 +261,7 @@ export async function fetchEmails(
   baseUrl: string,
   token: string,
   options?: FetchEmailsOptions | null,
+  signal?: AbortSignal,
 ): Promise<EmailThread[]> {
   if (typeof token !== "string" || !token.trim()) {
     throw new Error(
@@ -282,6 +283,7 @@ export async function fetchEmails(
 
   const response = await request(baseUrl, path, {
     cache: "no-store",
+    signal,
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -569,6 +571,7 @@ export function extractSchedule(
   baseUrl: string,
   token: string,
   emailId: string,
+  receivedAt: string,
 ) {
   return request(baseUrl, "/api/v1/actions/schedule", {
     method: "POST",
@@ -578,6 +581,7 @@ export function extractSchedule(
     },
     body: JSON.stringify({
       email_id: emailId,
+      received_at: receivedAt,
     }),
   });
 }

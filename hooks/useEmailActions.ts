@@ -78,6 +78,12 @@ export function useEmailActions({
         const response = await requestReplyDraft(apiBaseUrl, token, email.id);
         if (!response.body) throw new Error("The draft response did not include a stream.");
 
+        setReplyDraft((current) =>
+          current?.email_id === email.id
+            ? { ...current, reply_text: "" }
+            : current,
+        );
+
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
         let buffer = "";
@@ -161,11 +167,16 @@ export function useEmailActions({
 
       try {
         const token = await getAccessToken();
+        const receivedAt =
+          email.received_at && Number.isFinite(Date.parse(email.received_at))
+            ? new Date(email.received_at).toISOString()
+            : new Date().toISOString();
 
         const response = await extractSchedule(
           apiBaseUrl,
           token,
           email.id,
+          receivedAt,
         );
 
         const result: unknown = await response.json();

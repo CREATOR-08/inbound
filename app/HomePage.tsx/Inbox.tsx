@@ -268,7 +268,7 @@ export default function Inbox({
             onArchive={archiveSelectedEmail}
             onMarkRead={toggleSelectedEmailRead}
             onDelete={deleteSelectedEmail}
-            onSchedule={() => void emailActions.extractMeeting(activeThread)}
+            onSchedule={(thread) => void emailActions.extractMeeting(thread)}
             isScheduling={emailActions.schedulingEmailId === activeThread.id}
             isScheduled={isScheduled(activeThread)}
             replyDraft={emailActions.replyDraft}

@@ -11,6 +11,7 @@ test("accepts a calendar response carrying an actionable clarification", () => {
     calendar_event: {
       draft_id: "draft-1",
       title: "Meeting",
+      date: "2026-12-03",
       start_time: "",
       end_time: "",
       attendees: [],
@@ -22,6 +23,24 @@ test("accepts a calendar response carrying an actionable clarification", () => {
   };
 
   assert.equal(isScheduleExtractionResponse(response), true);
+});
+
+test("rejects a calendar response with a malformed separate date", () => {
+  const response = {
+    confirmation_required: true,
+    calendar_event: {
+      draft_id: "draft-1",
+      title: "Meeting",
+      date: "Thursday",
+      start_time: "",
+      end_time: "",
+      attendees: [],
+      confidence: 0,
+      status: "PENDING",
+    },
+  };
+
+  assert.equal(isScheduleExtractionResponse(response), false);
 });
 
 test("rejects unknown calendar extraction statuses", () => {
