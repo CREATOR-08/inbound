@@ -61,13 +61,14 @@ export default function Sidebar({
     .toUpperCase();
 
   return (
+    <div className="relative z-30 h-full w-16 shrink-0">
     <aside
       onMouseEnter={() => {
         if (window.matchMedia("(min-width: 768px)").matches) setIsExpanded(true);
       }}
       onMouseLeave={() => setIsExpanded(false)}
-      className={`relative z-20 flex h-full w-16 shrink-0 flex-col overflow-hidden border-r border-white/[0.07] bg-[#090a10] transition-[width] duration-200 ease-in-out ${
-        isExpanded ? "md:w-60" : ""
+      className={`absolute inset-y-0 left-0 flex h-full w-16 flex-col overflow-hidden border-r border-white/[0.07] bg-[#090a10] transition-[width,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        isExpanded ? "md:w-60 md:shadow-[12px_0_32px_rgba(0,0,0,0.38)]" : ""
       }`}
     >
       <div
@@ -87,7 +88,7 @@ export default function Sidebar({
         </span>
       </div>
 
-      <nav aria-label="Email folders" className="mt-3 flex-1 space-y-1.5 px-2">
+      <nav aria-label="Email folders" className="mt-5 flex-1 space-y-2 px-2">
         {navItems.map(({ id, label, icon: Icon }) => {
           const selected = currentFilter === id;
           return (
@@ -129,7 +130,7 @@ export default function Sidebar({
         })}
       </nav>
 
-      <div className="overflow-hidden border-t border-white/[0.07] p-1">
+      <div className="overflow-hidden border-t border-white/[0.07] p-2">
         {signOutError && (
           <p
             role="alert"
@@ -193,5 +194,6 @@ export default function Sidebar({
         </div>
       </div>
     </aside>
+    </div>
   );
 }

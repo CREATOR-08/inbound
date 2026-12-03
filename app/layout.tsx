@@ -27,7 +27,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="min-h-full flex flex-col bg-[#030407] text-slate-100 antialiased">
-        <div className="flex min-h-screen flex-col">{children}</div>
+        <div className="flex min-h-dvh flex-col">{children}</div>
 
         <footer className="border-t border-white/10 bg-[#050816]/95">
           <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-5 text-sm text-slate-300 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">

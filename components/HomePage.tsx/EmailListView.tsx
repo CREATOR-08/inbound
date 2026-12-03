@@ -133,7 +133,7 @@ export default function EmailListView({
         </div>
       )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="inbox-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
         <div className="hidden grid-cols-[minmax(130px,0.8fr)_minmax(160px,1.1fr)_minmax(180px,2fr)_minmax(90px,auto)_minmax(110px,auto)] items-center gap-4 border-b border-white/[0.06] px-6 py-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-600 xl:grid">
           <span>Sender</span>
           <span>Subject</span>

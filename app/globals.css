@@ -33,6 +33,38 @@ body {
   scrollbar-width: thin;
 }
 
+body[data-inbox-active="true"] > footer {
+  display: none;
+}
+
+.inbox-scrollbar {
+  scrollbar-color: transparent transparent;
+  scrollbar-width: thin;
+}
+
+.inbox-scrollbar:hover,
+.inbox-scrollbar:focus-within {
+  scrollbar-color: rgb(100 116 139 / 35%) transparent;
+}
+
+.inbox-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.inbox-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.inbox-scrollbar::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: transparent;
+}
+
+.inbox-scrollbar:hover::-webkit-scrollbar-thumb,
+.inbox-scrollbar:focus-within::-webkit-scrollbar-thumb {
+  background: rgb(100 116 139 / 35%);
+}
+
 button,
 input,
 textarea {

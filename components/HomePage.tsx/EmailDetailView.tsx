@@ -480,7 +480,7 @@ export default function EmailDetailView({
         </div>
       ) : null}
 
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="inbox-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
         <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 sm:py-9">
           <section className="mb-7 border-b border-white/[0.07] pb-7">
             <div className="mb-4 flex flex-wrap items-center gap-2">

@@ -665,7 +665,7 @@ export default function AssistantPanel({
 
         {/* Conversation */}
         <div
-          className="flex-1 overflow-y-auto px-4 py-5 sm:px-5"
+          className="inbox-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 py-5 sm:px-5"
           aria-live="polite"
           aria-busy={isThinking}
         >

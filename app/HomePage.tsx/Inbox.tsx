@@ -31,6 +31,18 @@ export default function Inbox({
   onSignOut,
   signOutError,
 }: InboxProps) {
+  useEffect(() => {
+    const previousInboxState = document.body.getAttribute("data-inbox-active");
+    document.body.setAttribute("data-inbox-active", "true");
+    return () => {
+      if (previousInboxState === null) {
+        document.body.removeAttribute("data-inbox-active");
+      } else {
+        document.body.setAttribute("data-inbox-active", previousInboxState);
+      }
+    };
+  }, []);
+
   const [selectedThreadId, setSelectedThreadId] = useState("");
   const [currentFilter, setCurrentFilter] = useState<EmailFilter>("ALL");
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
@@ -235,7 +247,7 @@ export default function Inbox({
   };
 
   return (
-    <div className="flex h-screen w-full min-w-0">
+    <div className="flex h-dvh w-full min-w-0 overflow-hidden">
       <main className="relative flex h-full min-w-0 flex-1 overflow-hidden bg-[#0b0c12] font-sans text-slate-100">
         {activeThread && (syncError || emailError) && (
           <div
