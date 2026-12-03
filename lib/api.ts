@@ -590,6 +590,24 @@ export function extractSchedule(
  *
  * Confirm a calendar event.
  */
+export function scheduleExtractedCalendarEvent(
+  baseUrl: string,
+  token: string,
+  payload: { date: string; time: string; topic: string },
+) {
+  if (!token.trim()) {
+    throw new Error("An active Google access token is required.");
+  }
+  return request(baseUrl, "/api/v1/actions/calendar/event", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+}
+
 export function confirmCalendarEvent(
   baseUrl: string,
   token: string,
@@ -598,29 +616,6 @@ export function confirmCalendarEvent(
   if (!token.trim()) {
     throw new Error("An active Google access token is required.");
   }
-
-  export function scheduleExtractedCalendarEvent(
-    baseUrl: string,
-    token: string,
-    payload: { date: string; time: string; topic: string },
-  ) {
-    if (!token.trim()) {
-      throw new Error("An active Google access token is required.");
-    }
-    return request(
-      baseUrl,
-      "/api/v1/actions/calendar/event",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      },
-    );
-  }
-
   return request(
     baseUrl,
     "/api/v1/actions/calendar/confirm",
