@@ -280,6 +280,15 @@ export default function Inbox({
             onCloseReply={emailActions.closeReply}
             onCopyReply={() => void emailActions.copyReply()}
             onSendReply={() => void emailActions.sendCurrentReply()}
+            onReplyPriorityChange={emailActions.setReplyPriority}
+            calendarEvents={
+              emailActions.calendarEventsEmailId === activeThread.id
+                ? emailActions.calendarEvents
+                : null
+            }
+            schedulingEventKeys={emailActions.schedulingEventKeys}
+            scheduledEventKeys={emailActions.scheduledEventKeys}
+            onScheduleCalendarEvent={(item) => void emailActions.scheduleCalendarEvent(item)}
           />
         ) : (
           <EmailListView

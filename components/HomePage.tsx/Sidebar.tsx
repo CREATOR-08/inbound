@@ -66,7 +66,7 @@ export default function Sidebar({
         if (window.matchMedia("(min-width: 768px)").matches) setIsExpanded(true);
       }}
       onMouseLeave={() => setIsExpanded(false)}
-      className={`relative z-20 flex h-full w-14 shrink-0 flex-col overflow-hidden border-r border-white/[0.07] bg-[#090a10] transition-[width] duration-200 ease-in-out sm:w-16 md:w-16 ${
+      className={`relative z-20 flex h-full w-16 shrink-0 flex-col overflow-hidden border-r border-white/[0.07] bg-[#090a10] transition-[width] duration-200 ease-in-out ${
         isExpanded ? "md:w-60" : ""
       }`}
     >
@@ -129,7 +129,7 @@ export default function Sidebar({
         })}
       </nav>
 
-      <div className="overflow-hidden border-t border-white/[0.07] p-2">
+      <div className="overflow-hidden border-t border-white/[0.07] p-1">
         {signOutError && (
           <p
             role="alert"
@@ -141,9 +141,9 @@ export default function Sidebar({
           </p>
         )}
         <div
-          className={`flex flex-col items-center gap-2 overflow-hidden rounded-xl px-0 py-1 md:px-2 ${
+          className={`flex flex-col items-center gap-2 overflow-hidden rounded-xl px-0 py-1 ${
             isExpanded
-              ? "md:h-12 md:flex-row md:gap-3 md:py-0"
+              ? "md:h-12 md:flex-row md:gap-3 md:px-2 md:py-0"
               : "md:h-auto md:flex-col md:gap-2 md:py-1"
           }`}
         >
@@ -164,7 +164,7 @@ export default function Sidebar({
           </div>
           <div
             className={`flex items-center justify-center ${
-              isExpanded ? "ml-auto gap-1" : "gap-1"
+              isExpanded ? "ml-auto gap-1" : "gap-0"
             }`}
           >
             <button
@@ -172,7 +172,9 @@ export default function Sidebar({
               onClick={onReconnectGoogle}
               aria-label="Reconnect Google"
               title="Reconnect Google"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-white/5 hover:text-violet-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-white/5 hover:text-violet-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
+                isExpanded ? "md:h-8 md:w-8" : ""
+              }`}
             >
               <RefreshCw className="h-4 w-4" />
             </button>
@@ -181,7 +183,9 @@ export default function Sidebar({
               onClick={onSignOut}
               aria-label="Sign out"
               title="Sign out"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-white/5 hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-white/5 hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 ${
+                isExpanded ? "md:h-8 md:w-8" : ""
+              }`}
             >
               <LogOut className="h-4 w-4" />
             </button>

@@ -15,7 +15,11 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import type { EmailThread, ReplyDraft } from "@/Types/email";
+import type {
+  EmailThread,
+  ExtractedCalendarEventItem,
+  ReplyDraft,
+} from "@/Types/email";
 import { sanitizeEmailHtml } from "@/lib/email-html";
 
 interface EmailDetailViewProps {
@@ -40,6 +44,11 @@ interface EmailDetailViewProps {
   onCloseReply: () => void;
   onCopyReply: () => void;
   onSendReply: () => void;
+  onReplyPriorityChange: (priority: "URGENT" | "MED" | "LOW" | null) => void;
+  calendarEvents: ExtractedCalendarEventItem[] | null;
+  schedulingEventKeys: Set<string>;
+  scheduledEventKeys: Set<string>;
+  onScheduleCalendarEvent: (item: ExtractedCalendarEventItem) => void;
 }
 
 const displayDate = (value?: string | null) => {
@@ -261,6 +270,11 @@ export default function EmailDetailView({
   onCloseReply,
   onCopyReply,
   onSendReply,
+  onReplyPriorityChange,
+  calendarEvents,
+  schedulingEventKeys,
+  scheduledEventKeys,
+  onScheduleCalendarEvent,
 }: EmailDetailViewProps) {
   const [sanitizedHtml, setSanitizedHtml] = useState<{
     emailId: string;
@@ -406,6 +420,65 @@ export default function EmailDetailView({
           )}
         </div>
       </header>
+
+      {calendarEvents && calendarEvents.length >= 2 ? (
+        <div className="border-b border-white/[0.07] px-4 py-4 sm:px-8">
+          <div className="mx-auto w-full max-w-5xl space-y-2">
+            {calendarEvents.map((item) => {
+              const key = `${item.date}|${item.time}|${item.topic}`;
+              const isLoading = schedulingEventKeys.has(key);
+              const isScheduled = scheduledEventKeys.has(key);
+              return (
+                <div
+                  key={key}
+                  className={`rounded-xl border px-4 py-3 ${
+                    item.has_conflict
+                      ? "border-red-500/70 bg-red-500/[0.08]"
+                      : "border-white/[0.09] bg-white/[0.02]"
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="grid min-w-0 flex-1 grid-cols-1 gap-1 text-sm sm:grid-cols-[1fr_1fr_2fr] sm:gap-4">
+                      <span className={item.has_conflict ? "text-red-200" : "text-slate-300"}>
+                        <span className="block text-[10px] uppercase tracking-wide text-slate-500">Date</span>
+                        {item.date}
+                      </span>
+                      <span className={item.has_conflict ? "text-red-200" : "text-slate-300"}>
+                        <span className="block text-[10px] uppercase tracking-wide text-slate-500">Time</span>
+                        {item.time}
+                      </span>
+                      <span className={item.has_conflict ? "text-red-200" : "text-slate-300"}>
+                        <span className="block text-[10px] uppercase tracking-wide text-slate-500">Topic</span>
+                        {item.topic}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onScheduleCalendarEvent(item)}
+                      disabled={isLoading || isScheduled}
+                      aria-label={`Schedule ${item.topic}`}
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-violet-400/20 bg-violet-500/[0.08] text-lg text-violet-200 transition hover:bg-violet-500/[0.16] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {isLoading ? (
+                        <LoaderCircle className="h-4 w-4 animate-spin" />
+                      ) : isScheduled ? (
+                        <Check className="h-4 w-4" />
+                      ) : (
+                        "→"
+                      )}
+                    </button>
+                  </div>
+                  {item.has_conflict ? (
+                    <p className="mt-2 text-xs font-medium text-red-300">
+                      This event is colliding with some other, please check the calendar for scheduling.
+                    </p>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 sm:py-9">
@@ -569,6 +642,23 @@ export default function EmailDetailView({
                 />
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] px-4 py-3">
                   <div className="flex items-center gap-2">
+                    <select
+                      aria-label="Reply priority"
+                      value={activeReply?.priority || ""}
+                      onChange={(event) =>
+                        onReplyPriorityChange(
+                          event.target.value
+                            ? (event.target.value as "URGENT" | "MED" | "LOW")
+                            : null,
+                        )
+                      }
+                      className="rounded-lg border border-white/[0.09] bg-[#171821] px-2.5 py-2 text-xs text-slate-300 outline-none"
+                    >
+                      <option value="">None</option>
+                      <option value="URGENT">Urgent</option>
+                      <option value="MED">Med</option>
+                      <option value="LOW">Low</option>
+                    </select>
                     <button
                       type="button"
                       onClick={() => onDraftReply(thread)}

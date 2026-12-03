@@ -65,6 +65,14 @@ export interface ReplyDraft {
   sender: string;
   subject: string;
   reply_text: string;
+  priority?: "URGENT" | "MED" | "LOW" | null;
+}
+
+export interface ExtractedCalendarEventItem {
+  date: string;
+  time: string;
+  topic: string;
+  has_conflict: boolean;
 }
 
 export interface EmailThread {

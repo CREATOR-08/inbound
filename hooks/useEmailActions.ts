@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import {
   draftReply as requestReplyDraft,
   extractSchedule,
+  scheduleExtractedCalendarEvent,
   sendReply,
   updateEmailReadStatus,
 } from "@/lib/api";
@@ -14,6 +15,7 @@ import {
 import type {
   CalendarEventConfirmationPayload,
   CalendarEventConfirmationResponse,
+  ExtractedCalendarEventItem,
   EmailThread,
   ReplyDraft,
   ScheduleProposal,
@@ -43,6 +45,10 @@ export function useEmailActions({
   const [draftingEmailId, setDraftingEmailId] = useState<string | null>(null);
   const [sendingEmailId, setSendingEmailId] = useState<string | null>(null);
   const [scheduleProposal, setScheduleProposal] = useState<ScheduleProposal | null>(null);
+  const [calendarEvents, setCalendarEvents] = useState<ExtractedCalendarEventItem[] | null>(null);
+  const [calendarEventsEmailId, setCalendarEventsEmailId] = useState<string | null>(null);
+  const [schedulingEventKeys, setSchedulingEventKeys] = useState<Set<string>>(new Set());
+  const [scheduledEventKeys, setScheduledEventKeys] = useState<Set<string>>(new Set());
   const [schedulingEmailId, setSchedulingEmailId] = useState<string | null>(null);
   const [scheduledEmailIds, setScheduledEmailIds] = useState<Set<string>>(new Set());
 
@@ -55,6 +61,7 @@ export function useEmailActions({
             sender: email.sender,
             subject: email.subject,
             reply_text: "",
+            priority: null,
           },
     );
   }, []);
@@ -67,6 +74,7 @@ export function useEmailActions({
           sender: email.sender,
           subject: email.subject,
           reply_text: "",
+          priority: null,
         });
       }
       setDraftingEmailId(email.id);
@@ -141,7 +149,13 @@ export function useEmailActions({
     setSendingEmailId(replyDraft.email_id);
     try {
       const token = await getAccessToken();
-      await sendReply(apiBaseUrl, token, replyDraft.email_id, replyDraft.reply_text);
+      await sendReply(
+        apiBaseUrl,
+        token,
+        replyDraft.email_id,
+        replyDraft.reply_text,
+        replyDraft.priority,
+      );
       setReplyDraft(null);
       notify("Reply sent.", "success");
     } catch (error: unknown) {
@@ -164,6 +178,7 @@ export function useEmailActions({
   const extractMeeting = useCallback(
     async (email: EmailThread) => {
       setSchedulingEmailId(email.id);
+      setCalendarEvents(null);
 
       try {
         const token = await getAccessToken();
@@ -192,9 +207,34 @@ export function useEmailActions({
         }
 
         if (!isScheduleExtractionResponse(result)) {
-          throw new Error(
-            "The schedule response did not include a calendar proposal.",
-          );
+          if (
+            typeof result === "object" &&
+            result !== null &&
+            "calendar_events" in result &&
+            Array.isArray(result.calendar_events) &&
+            result.calendar_events.length >= 2
+          ) {
+            const extracted = result.calendar_events.filter(
+              (item): item is ExtractedCalendarEventItem =>
+                typeof item === "object" &&
+                item !== null &&
+                "date" in item &&
+                typeof item.date === "string" &&
+                "time" in item &&
+                typeof item.time === "string" &&
+                "topic" in item &&
+                typeof item.topic === "string" &&
+                "has_conflict" in item &&
+                typeof item.has_conflict === "boolean",
+            );
+            if (extracted.length >= 2) {
+              setCalendarEvents(extracted);
+              setCalendarEventsEmailId(email.id);
+              setScheduleProposal(null);
+              return;
+            }
+          }
+          throw new Error("The schedule response did not include a calendar proposal.");
         }
 
         const event = result.calendar_event;
@@ -362,6 +402,37 @@ export function useEmailActions({
     [notify, scheduleProposal, setEmails],
   );
 
+  const scheduleCalendarEvent = useCallback(
+    async (item: ExtractedCalendarEventItem) => {
+      const key = `${item.date}|${item.time}|${item.topic}`;
+      setSchedulingEventKeys((current) => new Set(current).add(key));
+      try {
+        const token = await getAccessToken();
+        const response = await scheduleExtractedCalendarEvent(apiBaseUrl, token, item);
+        const result: unknown = await response.json();
+        if (
+          typeof result !== "object" ||
+          result === null ||
+          !("status" in result) ||
+          result.status !== "success"
+        ) {
+          throw new Error("Unable to schedule the selected event.");
+        }
+        setScheduledEventKeys((current) => new Set(current).add(key));
+        notify("Event added to Google Calendar.", "success");
+      } catch (error: unknown) {
+        notify(getErrorMessage(error, "Unable to schedule the selected event."), "error");
+      } finally {
+        setSchedulingEventKeys((current) => {
+          const next = new Set(current);
+          next.delete(key);
+          return next;
+        });
+      }
+    },
+    [apiBaseUrl, getAccessToken, notify],
+  );
+
   return {
     replyDraft,
     draftingEmailId,
@@ -369,10 +440,16 @@ export function useEmailActions({
     scheduleProposal,
     schedulingEmailId,
     scheduledEmailIds,
+    calendarEvents,
+    calendarEventsEmailId,
+    schedulingEventKeys,
+    scheduledEventKeys,
     openReply,
     draftReply,
     setReplyText: (replyText: string) =>
       setReplyDraft((draft) => (draft ? { ...draft, reply_text: replyText } : draft)),
+    setReplyPriority: (priority: "URGENT" | "MED" | "LOW" | null) =>
+      setReplyDraft((draft) => (draft ? { ...draft, priority } : draft)),
     closeReply: () => setReplyDraft(null),
     sendCurrentReply,
     copyReply,
@@ -380,6 +457,7 @@ export function useEmailActions({
     openScheduleProposal: (proposal: ScheduleProposal) => setScheduleProposal(proposal),
     closeScheduleProposal: () => setScheduleProposal(null),
     confirmScheduledEmail,
+    scheduleCalendarEvent,
     archiveEmail,
     deleteEmail,
     markEmailAsRead,
