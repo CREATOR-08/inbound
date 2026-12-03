@@ -593,7 +593,13 @@ export function extractSchedule(
 export function scheduleExtractedCalendarEvent(
   baseUrl: string,
   token: string,
-  payload: { date: string; time: string; topic: string },
+  payload: {
+    date: string;
+    time: string;
+    topic: string;
+    start_time?: string;
+    end_time?: string;
+  },
 ) {
   if (!token.trim()) {
     throw new Error("An active Google access token is required.");
