@@ -8,6 +8,7 @@ import remarkGfm from "remark-gfm";
 import type {
   AssistantCommandRequest,
   AssistantConversationMessage,
+  AssistantDraftContext,
   AssistantEmailSummary,
   AssistantPageContext,
   AssistantQuerySpec,
@@ -54,7 +55,7 @@ type AssistantPanelProps = {
   onClose: () => void;
 };
 
-const MAX_HISTORY_MESSAGES = 20;
+const MAX_REQUEST_HISTORY_MESSAGES = 10;
 const DEFAULT_ASSISTANT_WIDTH = 380;
 const MIN_ASSISTANT_WIDTH = 320;
 const MAX_ASSISTANT_WIDTH = 640;
@@ -111,6 +112,20 @@ const isApplicationError = (status?: string) =>
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
+
+const getLatestDraft = (value: unknown): AssistantDraftContext | null => {
+  if (!isRecord(value) || !isRecord(value.latest_draft)) return null;
+  const draft = value.latest_draft;
+  if (typeof draft.body !== "string" || !draft.body.trim()) return null;
+  return {
+    body: draft.body,
+    ...(typeof draft.email_id === "string" || draft.email_id === null
+      ? { email_id: draft.email_id }
+      : {}),
+    ...(typeof draft.to === "string" ? { to: draft.to } : {}),
+    ...(typeof draft.subject === "string" ? { subject: draft.subject } : {}),
+  };
+};
 
 const workflowTools: AssistantWorkflowStep["tool"][] = [
   "search_emails",
@@ -296,10 +311,12 @@ export default function AssistantPanel({
 }: AssistantPanelProps) {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
+  const [latestDraft, setLatestDraft] = useState<AssistantDraftContext | null>(null);
   const [isThinking, setIsThinking] = useState(false);
   const [error, setError] = useState("");
   const [retryPayload, setRetryPayload] = useState<AssistantCommandRequest | null>(null);
   const conversationId = useRef<string | null>(null);
+  const [activeEmailId, setActiveEmailId] = useState<string | null>(null);
   const requestController = useRef<AbortController | null>(null);
   const conversationEnd = useRef<HTMLDivElement | null>(null);
   const submittedWorkflowApprovals = useRef(new Set<string>());
@@ -440,6 +457,11 @@ export default function AssistantPanel({
           payload.page_context.selected_email_id,
         );
         if (calendarProposal) onScheduleProposal(calendarProposal);
+        const draft = getLatestDraft(result.data);
+        if (draft) {
+          setLatestDraft(draft);
+          if (draft.email_id) setActiveEmailId(draft.email_id);
+        }
         if (result.status === "error" || result.status === "rate_limited") {
           setRetryPayload(payload);
         } else {
@@ -475,13 +497,26 @@ export default function AssistantPanel({
     const command = (text ?? input).trim();
     if (!command || requestController.current) return;
 
+    if (pageContext.selected_email_id) {
+      setActiveEmailId(pageContext.selected_email_id);
+    }
+    const requestEmailId =
+      pageContext.selected_email_id ||
+      activeEmailId ||
+      latestDraft?.email_id ||
+      null;
     const payload: AssistantCommandRequest = {
       message: command,
       session_id: conversationId.current ?? (conversationId.current = crypto.randomUUID()),
-      page_context: { ...pageContext },
-      conversation_history: messages
-        .slice(-MAX_HISTORY_MESSAGES)
+      page_context: {
+        ...pageContext,
+        selected_email_id: requestEmailId,
+      },
+      active_email_id: requestEmailId,
+      messages: messages
+        .slice(-MAX_REQUEST_HISTORY_MESSAGES)
         .map(({ role, content }) => ({ role, content })),
+      ...(latestDraft ? { latest_draft: latestDraft } : {}),
       ...(queryContext ? { query_context: queryContext } : {}),
     };
     void submitRequest(payload, true);
@@ -638,8 +673,10 @@ export default function AssistantPanel({
                 onClick={() => {
                   if (requestController.current) return;
                   setMessages([]);
+                  setLatestDraft(null);
                   setError("");
                   conversationId.current = null;
+                  setActiveEmailId(null);
                   setRetryPayload(null);
                 }}
                 disabled={isThinking}

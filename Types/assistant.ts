@@ -11,6 +11,13 @@ export interface AssistantConversationMessage {
   content: string;
 }
 
+export interface AssistantDraftContext {
+  email_id?: string | null;
+  to?: string;
+  subject?: string;
+  body: string;
+}
+
 export interface AssistantQueryFilter {
   field: "sender" | "subject" | "priority" | "category" | "received_at" | "is_archived";
   operator: "eq" | "contains" | "gt" | "gte" | "lt" | "lte" | "in" | "between";
@@ -101,7 +108,9 @@ export interface AssistantCommandRequest {
   message: string;
   session_id: string;
   page_context: AssistantPageContext;
-  conversation_history: AssistantConversationMessage[];
+  messages: AssistantConversationMessage[];
+  active_email_id?: string | null;
+  latest_draft?: AssistantDraftContext | null;
   query_context?: AssistantQuerySpec;
   approved_workflow?: AssistantWorkflowStep[] | null;
   confirm_workflow?: boolean;

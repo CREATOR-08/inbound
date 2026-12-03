@@ -21,6 +21,12 @@ export class AssistantApiError extends Error {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+const serializeAssistantCommand = (payload: AssistantCommandRequest) =>
+  JSON.stringify({
+    ...payload,
+    messages: payload.messages.slice(-10),
+  });
+
 const isStringOrNull = (value: unknown): value is string | null =>
   value === null || typeof value === "string";
 
@@ -210,7 +216,7 @@ export async function sendAssistantCommand(
           Authorization: `Bearer ${accessToken}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(payload),
+        body: serializeAssistantCommand(payload),
         signal,
       },
     );
@@ -263,7 +269,7 @@ export async function sendAssistantCommandStream(
           "Content-Type": "application/json",
           Accept: "text/event-stream",
         },
-        body: JSON.stringify(payload),
+        body: serializeAssistantCommand(payload),
         signal,
       },
     );
