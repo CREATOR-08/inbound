@@ -61,13 +61,13 @@ export default function Sidebar({
     .toUpperCase();
 
   return (
-    <div className="relative z-30 h-full w-16 shrink-0">
+    <div className="relative z-30 h-full w-[72px] shrink-0">
       <aside
         onMouseEnter={() => {
           if (window.matchMedia("(min-width: 768px)").matches) setIsExpanded(true);
         }}
         onMouseLeave={() => setIsExpanded(false)}
-        className={`absolute inset-y-0 left-0 flex h-full w-16 flex-col items-center overflow-hidden border-r border-white/[0.07] bg-[#090a10] py-4 transition-[width,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`absolute inset-y-0 left-0 flex h-full w-[72px] flex-col items-center overflow-hidden border-r border-white/[0.07] bg-[#090a10] py-4 transition-[width,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isExpanded ? "md:w-60 md:shadow-[12px_0_32px_rgba(0,0,0,0.38)]" : ""
         }`}
       >
