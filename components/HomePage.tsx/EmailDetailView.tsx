@@ -22,6 +22,12 @@ import type {
 } from "@/Types/email";
 import { sanitizeEmailHtml } from "@/lib/email-html";
 
+type CalendarEventListItem = ExtractedCalendarEventItem & {
+  timezone?: string | null;
+  start_time?: string;
+  end_time?: string;
+};
+
 interface EmailDetailViewProps {
   thread: EmailThread;
   isRead: boolean;
@@ -45,10 +51,10 @@ interface EmailDetailViewProps {
   onCopyReply: () => void;
   onSendReply: () => void;
   onReplyPriorityChange: (priority: "URGENT" | "MED" | "LOW" | null) => void;
-  calendarEvents: ExtractedCalendarEventItem[] | null;
+  calendarEvents: CalendarEventListItem[] | null;
   schedulingEventKeys: Set<string>;
   scheduledEventKeys: Set<string>;
-  onScheduleCalendarEvent: (item: ExtractedCalendarEventItem) => void;
+  onScheduleCalendarEvent: (item: CalendarEventListItem) => void;
 }
 
 const displayDate = (value?: string | null) => {
@@ -445,7 +451,7 @@ export default function EmailDetailView({
                       </span>
                       <span className={item.has_conflict ? "text-red-200" : "text-slate-300"}>
                         <span className="block text-[10px] uppercase tracking-wide text-slate-500">Time</span>
-                        {item.time}
+                        {item.time}{item.timezone ? ` ${item.timezone}` : ""}
                       </span>
                       <span className={item.has_conflict ? "text-red-200" : "text-slate-300"}>
                         <span className="block text-[10px] uppercase tracking-wide text-slate-500">Topic</span>
@@ -454,7 +460,7 @@ export default function EmailDetailView({
                     </div>
                     <button
                       type="button"
-                      onClick={() => onScheduleCalendarEvent(item)}
+                      onClick={() => onScheduleCalendarEvent({ ...item })}
                       disabled={isLoading || isScheduled}
                       aria-label={`Schedule ${item.topic}`}
                       className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-violet-400/20 bg-violet-500/[0.08] text-lg text-violet-200 transition hover:bg-violet-500/[0.16] disabled:cursor-not-allowed disabled:opacity-60"

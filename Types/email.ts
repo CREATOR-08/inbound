@@ -71,6 +71,7 @@ export interface ReplyDraft {
 export interface ExtractedCalendarEventItem {
   date: string;
   time: string;
+  timezone?: string | null;
   topic: string;
   start_time?: string;
   end_time?: string;
