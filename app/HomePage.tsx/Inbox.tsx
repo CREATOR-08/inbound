@@ -57,6 +57,9 @@ export default function Inbox({
         : getGoogleToken(forceRefresh),
     [demoAccessToken, getGoogleToken],
   );
+  const canRetryDemoInitialImport =
+    Boolean(demoAccessToken) ||
+    user.email.trim().toLowerCase() === "fakehimanshu1@gmail.com";
   const { toast, notify } = useToast();
 
   const reconnectGoogle = useCallback(async () => {
@@ -97,7 +100,7 @@ export default function Inbox({
     accountKey: user.email,
     enabled: true,
     getAccessToken,
-    canRetryFailedInitialImport: Boolean(demoAccessToken),
+    canRetryFailedInitialImport: canRetryDemoInitialImport,
     currentFilter,
   });
 
@@ -314,7 +317,7 @@ export default function Inbox({
             isRefreshing={isRefreshing}
             error={apiError}
             hasLoadError={Boolean(emailError)}
-            canRetryInitialSync={Boolean(demoAccessToken)}
+            canRetryInitialSync={canRetryDemoInitialImport}
             onSelectEmail={openEmail}
             onRefresh={() => void refreshEmails()}
             onSelectFilter={(filter) => {

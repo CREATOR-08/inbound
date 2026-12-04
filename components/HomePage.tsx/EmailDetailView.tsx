@@ -289,6 +289,10 @@ export default function EmailDetailView({
   } | null>(null);
   const [remoteImagesEnabledForId, setRemoteImagesEnabledForId] = useState<string | null>(null);
   const [replyOpenForId, setReplyOpenForId] = useState<string | null>(null);
+  const [dismissedCalendarEvents, setDismissedCalendarEvents] = useState<{
+    threadId: string;
+    events: CalendarEventListItem[];
+  } | null>(null);
   const currentSanitizedHtml = sanitizedHtml?.emailId === thread.id ? sanitizedHtml : null;
   const safeHtml = currentSanitizedHtml?.html || "";
   const remoteImagesEnabled = remoteImagesEnabledForId === thread.id;
@@ -301,6 +305,13 @@ export default function EmailDetailView({
   const categoryLabel = thread.category?.replaceAll("_", " ");
   const priorityLabel = thread.priority?.replaceAll("_", " ");
   const highPriority = ["HIGH", "URGENT"].includes(thread.priority?.toUpperCase() || "");
+  const showCalendarEvents =
+    calendarEvents !== null &&
+    calendarEvents.length >= 2 &&
+    !(
+      dismissedCalendarEvents?.threadId === thread.id &&
+      dismissedCalendarEvents.events === calendarEvents
+    );
 
   const resizeEmailFrame = (frame: HTMLIFrameElement) => {
     const frameDocument = frame.contentDocument;
@@ -361,7 +372,7 @@ export default function EmailDetailView({
   };
 
   return (
-    <article className="flex h-full min-w-0 flex-1 flex-col overflow-hidden bg-[#0b0c12]">
+    <article className="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden bg-[#0b0c12]">
       <header className="sticky top-0 z-20 flex min-h-16 flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] bg-[#0d0e14]/95 px-3 py-3 backdrop-blur sm:px-6">
         <div className="flex items-center gap-2">
           <button
@@ -427,62 +438,89 @@ export default function EmailDetailView({
         </div>
       </header>
 
-      {calendarEvents && calendarEvents.length >= 2 ? (
-        <div className="border-b border-white/[0.07] px-4 py-4 sm:px-8">
-          <div className="mx-auto w-full max-w-5xl space-y-2">
-            {calendarEvents.map((item) => {
-              const key = `${item.date}|${item.time}|${item.topic}`;
-              const isLoading = schedulingEventKeys.has(key);
-              const isScheduled = scheduledEventKeys.has(key);
-              return (
-                <div
-                  key={key}
-                  className={`rounded-xl border px-4 py-3 ${
-                    item.has_conflict
-                      ? "border-red-500/70 bg-red-500/[0.08]"
-                      : "border-white/[0.09] bg-white/[0.02]"
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="grid min-w-0 flex-1 grid-cols-1 gap-1 text-sm sm:grid-cols-[1fr_1fr_2fr] sm:gap-4">
-                      <span className={item.has_conflict ? "text-red-200" : "text-slate-300"}>
-                        <span className="block text-[10px] uppercase tracking-wide text-slate-500">Date</span>
-                        {item.date}
-                      </span>
-                      <span className={item.has_conflict ? "text-red-200" : "text-slate-300"}>
-                        <span className="block text-[10px] uppercase tracking-wide text-slate-500">Time</span>
-                        {item.time}{item.timezone ? ` ${item.timezone}` : ""}
-                      </span>
-                      <span className={item.has_conflict ? "text-red-200" : "text-slate-300"}>
-                        <span className="block text-[10px] uppercase tracking-wide text-slate-500">Topic</span>
-                        {item.topic}
-                      </span>
+      {showCalendarEvents && calendarEvents ? (
+        <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="calendar-events-title"
+            className="flex max-h-[min(85%,48rem)] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/[0.12] bg-[#101117] shadow-2xl shadow-black/50"
+          >
+            <header className="flex items-start justify-between gap-4 border-b border-white/[0.07] px-5 py-4">
+              <div>
+                <h2 id="calendar-events-title" className="text-base font-semibold text-white">
+                  Calendar events
+                </h2>
+                <p className="mt-1 text-xs text-slate-400">
+                  Review the events extracted from this email.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setDismissedCalendarEvents({ threadId: thread.id, events: calendarEvents })
+                }
+                aria-label="Close calendar events"
+                className="shrink-0 rounded-lg p-1.5 text-slate-400 transition hover:bg-white/[0.06] hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </header>
+            <div className="inbox-scrollbar space-y-2 overflow-y-auto p-4 sm:p-5">
+              {calendarEvents.map((item) => {
+                const key = `${item.date}|${item.time}|${item.topic}`;
+                const isLoading = schedulingEventKeys.has(key);
+                const isScheduled = scheduledEventKeys.has(key);
+                return (
+                  <div
+                    key={key}
+                    className={`rounded-xl border px-4 py-3 ${
+                      item.has_conflict
+                        ? "border-red-500/70 bg-red-500/[0.08]"
+                        : "border-white/[0.09] bg-white/[0.02]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="grid min-w-0 flex-1 grid-cols-1 gap-1 text-sm sm:grid-cols-[1fr_1fr_2fr] sm:gap-4">
+                        <span className={item.has_conflict ? "text-red-200" : "text-slate-300"}>
+                          <span className="block text-[10px] uppercase tracking-wide text-slate-500">Date</span>
+                          {item.date}
+                        </span>
+                        <span className={item.has_conflict ? "text-red-200" : "text-slate-300"}>
+                          <span className="block text-[10px] uppercase tracking-wide text-slate-500">Time</span>
+                          {item.time}{item.timezone ? ` ${item.timezone}` : ""}
+                        </span>
+                        <span className={item.has_conflict ? "text-red-200" : "text-slate-300"}>
+                          <span className="block text-[10px] uppercase tracking-wide text-slate-500">Topic</span>
+                          {item.topic}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onScheduleCalendarEvent({ ...item })}
+                        disabled={isLoading || isScheduled}
+                        aria-label={`Schedule ${item.topic}`}
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-violet-400/20 bg-violet-500/[0.08] text-lg text-violet-200 transition hover:bg-violet-500/[0.16] disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        {isLoading ? (
+                          <LoaderCircle className="h-4 w-4 animate-spin" />
+                        ) : isScheduled ? (
+                          <Check className="h-4 w-4" />
+                        ) : (
+                          "→"
+                        )}
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => onScheduleCalendarEvent({ ...item })}
-                      disabled={isLoading || isScheduled}
-                      aria-label={`Schedule ${item.topic}`}
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-violet-400/20 bg-violet-500/[0.08] text-lg text-violet-200 transition hover:bg-violet-500/[0.16] disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      {isLoading ? (
-                        <LoaderCircle className="h-4 w-4 animate-spin" />
-                      ) : isScheduled ? (
-                        <Check className="h-4 w-4" />
-                      ) : (
-                        "→"
-                      )}
-                    </button>
+                    {item.has_conflict ? (
+                      <p className="mt-2 text-xs font-medium text-red-300">
+                        This event is colliding with some other, please check the calendar for scheduling.
+                      </p>
+                    ) : null}
                   </div>
-                  {item.has_conflict ? (
-                    <p className="mt-2 text-xs font-medium text-red-300">
-                      This event is colliding with some other, please check the calendar for scheduling.
-                    </p>
-                  ) : null}
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          </section>
         </div>
       ) : null}
 
