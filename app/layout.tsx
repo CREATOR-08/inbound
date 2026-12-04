@@ -2,6 +2,7 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import Link from "next/link";
+import ServiceWarmup from "@/components/ServiceWarmup";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://inboundai.me"),
@@ -27,6 +28,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="min-h-full flex flex-col bg-[#030407] text-slate-100 antialiased">
+        <ServiceWarmup />
         <div className="flex min-h-dvh flex-col">{children}</div>
 
         <footer className="border-t border-white/10 bg-[#050816]/95">

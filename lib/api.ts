@@ -56,6 +56,21 @@ export const getApiBaseUrl = () =>
     .replace(/\/+$/, "")
     .replace(/\/api(?:\/v1)?$/i, "");
 
+export async function warmBackendServices(): Promise<void> {
+  const response = await fetch(`${getApiBaseUrl()}/warmup`, {
+    method: "GET",
+    cache: "no-store",
+    credentials: "omit",
+    keepalive: true,
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Backend service warm-up failed with status ${response.status}.`,
+    );
+  }
+}
+
 /**
  * Build a URL without duplicating /api or /api/v1.
  */
