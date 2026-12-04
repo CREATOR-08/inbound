@@ -10,6 +10,7 @@ interface EmailListViewProps {
   isLoading: boolean;
   isInitialSyncing: boolean;
   initialSyncFailed: boolean;
+  canRetryInitialSync?: boolean;
   isRefreshing: boolean;
   error: string;
   hasLoadError: boolean;
@@ -45,6 +46,7 @@ export default function EmailListView({
   isLoading,
   isInitialSyncing,
   initialSyncFailed,
+  canRetryInitialSync = false,
   isRefreshing,
   error,
   hasLoadError,
@@ -179,15 +181,16 @@ export default function EmailListView({
               Initial sync couldn&apos;t be completed
             </p>
             <p className="max-w-sm text-xs leading-relaxed text-slate-500">
-              The initial import will not restart automatically. You can refresh
-              to load any emails already saved to your inbox.
+              {canRetryInitialSync
+                ? "The full Gmail import stopped before it could finish. Retry it to continue importing your mailbox."
+                : "The initial import will not restart automatically. You can refresh to load any emails already saved to your inbox."}
             </p>
             <button
               type="button"
               onClick={onRefresh}
               className="mt-1 rounded-lg border border-violet-300/20 px-3 py-2 text-xs font-medium text-violet-200 transition hover:border-violet-300/40 hover:bg-violet-400/[0.08]"
             >
-              Refresh inbox
+              {canRetryInitialSync ? "Retry full import" : "Refresh inbox"}
             </button>
           </div>
         ) : isLoading ? (

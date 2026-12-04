@@ -97,6 +97,7 @@ export default function Inbox({
     accountKey: user.email,
     enabled: true,
     getAccessToken,
+    canRetryFailedInitialImport: Boolean(demoAccessToken),
     currentFilter,
   });
 
@@ -313,6 +314,7 @@ export default function Inbox({
             isRefreshing={isRefreshing}
             error={apiError}
             hasLoadError={Boolean(emailError)}
+            canRetryInitialSync={Boolean(demoAccessToken)}
             onSelectEmail={openEmail}
             onRefresh={() => void refreshEmails()}
             onSelectFilter={(filter) => {

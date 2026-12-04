@@ -21,6 +21,7 @@ interface UseGmailSyncOptions {
   accountKey: string;
   enabled: boolean;
   getAccessToken: (forceRefresh?: boolean) => Promise<string>;
+  canRetryFailedInitialImport?: boolean;
   currentFilter?: EmailFilter;
 }
 
@@ -98,6 +99,7 @@ export function useGmailSync({
   accountKey,
   enabled,
   getAccessToken,
+  canRetryFailedInitialImport = false,
   currentFilter,
 }: UseGmailSyncOptions) {
   const syncKey = `${apiBaseUrl}\u0000${accountKey}`;
@@ -230,7 +232,7 @@ export function useGmailSync({
     refreshRef.current = refresh;
   }, [refresh]);
 
-  const initialize = useCallback(async () => {
+  const initialize = useCallback(async (retryFailedInitialImport = false) => {
     const controller = lifecycleControllerRef.current;
     if (!controller || controller.signal.aborted) return;
     const { signal } = controller;
@@ -269,7 +271,12 @@ export function useGmailSync({
           throw new Error("The Gmail sync response had an inconsistent account mode.");
         }
 
-        if (statusResponse.status === "not_started") {
+        if (
+          statusResponse.status === "not_started" ||
+          (retryFailedInitialImport &&
+            canRetryFailedInitialImport &&
+            statusResponse.status === "failed")
+        ) {
           if (!initialEmailSyncRegistry.markStartRequested(syncKey)) {
             initialEmailSyncRegistry.setStatus(syncKey, "failed");
             return;
@@ -418,7 +425,7 @@ export function useGmailSync({
         setIsLoading(false);
       }
     }
-  }, [apiBaseUrl, getAccessToken, syncKey]);
+  }, [apiBaseUrl, canRetryFailedInitialImport, getAccessToken, syncKey]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -468,6 +475,10 @@ export function useGmailSync({
       syncSnapshot.initialImportWasEligible &&
       syncSnapshot.response?.status === "failed"
     ) {
+      if (canRetryFailedInitialImport) {
+        initialEmailSyncRegistry.resetStartRequested(syncKey);
+        return initialize(true);
+      }
       return refresh(true);
     }
     if (
@@ -485,6 +496,8 @@ export function useGmailSync({
   }, [
     initialize,
     refresh,
+    canRetryFailedInitialImport,
+    syncKey,
     syncSnapshot.initialImportWasEligible,
     syncSnapshot.response,
   ]);
