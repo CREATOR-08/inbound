@@ -106,11 +106,11 @@ export default function Sidebar({
                 onClick={() => onSelectFilter(id)}
                 aria-current={selected ? "page" : undefined}
                 title={label}
-                className={`relative mx-auto flex h-11 w-11 shrink-0 items-center justify-center gap-3 overflow-hidden rounded-xl px-0 transition-colors md:transition-[width,background-color,color] ${
+                className={`relative mx-auto flex h-10 w-10 shrink-0 items-center justify-center gap-3 overflow-hidden rounded-xl px-0 transition-colors md:transition-[width,background-color,color] ${
                   isExpanded ? "md:h-11 md:w-full md:justify-start md:px-3" : ""
                 } ${
                   selected
-                    ? "bg-violet-500/[0.12] text-violet-200 before:absolute before:inset-y-2 before:left-1.5 before:w-0.5 before:rounded-full before:bg-violet-400"
+                    ? "bg-violet-500/[0.12] text-violet-200 before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-violet-400"
                     : "text-slate-400 hover:bg-white/[0.045] hover:text-slate-100"
                 }`}
               >

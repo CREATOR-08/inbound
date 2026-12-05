@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { Minus, Sparkles, Square, Trash2, X } from "lucide-react";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type {
   AssistantCommandRequest,
@@ -293,6 +293,44 @@ const suggestions = [
     prompt: "Show emails that need my attention",
   },
 ];
+
+const assistantMarkdownComponents: Components = {
+  table: ({ children }) => (
+    <div className="my-3 w-full max-w-full overflow-x-auto rounded-lg border border-white/10">
+      <table className="w-full border-collapse text-left text-xs">{children}</table>
+    </div>
+  ),
+  th: ({ children }) => (
+    <th className="min-w-[140px] whitespace-normal break-words px-3 py-2 align-top">
+      {children}
+    </th>
+  ),
+  td: ({ children }) => (
+    <td className="min-w-[140px] whitespace-normal break-words px-3 py-2 align-top">
+      {children}
+    </td>
+  ),
+  pre: ({ children }) => (
+    <pre className="my-3 max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-lg bg-black/20 p-3">
+      {children}
+    </pre>
+  ),
+  code: ({ children, className }) => (
+    <code
+      className={`break-words [overflow-wrap:anywhere] ${className ?? ""}`}
+    >
+      {children}
+    </code>
+  ),
+  a: ({ children, ...props }) => (
+    <a
+      {...props}
+      className="break-words text-violet-300 [overflow-wrap:anywhere]"
+    >
+      {children}
+    </a>
+  ),
+};
 
 export default function AssistantPanel({
   apiBaseUrl,
@@ -797,7 +835,7 @@ export default function AssistantPanel({
                 return (
                   <div
                     key={message.id}
-                    className={`flex gap-3 ${message.role === "user"
+                    className={`flex min-w-0 gap-3 ${message.role === "user"
                         ? "justify-end"
                         : "justify-start"
                       }`}
@@ -810,7 +848,7 @@ export default function AssistantPanel({
 
                     <div className="min-w-0 max-w-[85%] flex-1">
                       <div
-                        className={`rounded-2xl px-3.5 py-3 text-[12px] leading-6 ${message.role === "user"
+                        className={`min-w-0 max-w-full overflow-hidden break-words rounded-2xl px-3.5 py-3 text-[12px] leading-6 ${message.role === "user"
                             ? "rounded-br-md border border-violet-400/15 bg-violet-500/[0.12] text-violet-100"
                             : isApplicationError(message.status)
                               ? "rounded-tl-md border border-rose-500/20 bg-rose-500/[0.06] text-rose-200"
@@ -820,8 +858,11 @@ export default function AssistantPanel({
                       >
                         {message.role === "assistant" ? (
                           message.content ? (
-                            <div className="prose prose-invert prose-sm max-w-none leading-6 prose-p:my-2 prose-headings:my-3 prose-ul:my-2 prose-ol:my-2 prose-li:my-0 prose-a:text-violet-300 prose-strong:text-slate-100">
-                              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                            <div className="prose prose-invert prose-sm min-w-0 max-w-full break-words leading-6 [overflow-wrap:anywhere] prose-p:my-2 prose-headings:my-3 prose-ul:my-2 prose-ol:my-2 prose-li:my-0 prose-a:text-violet-300 prose-strong:text-slate-100">
+                              <ReactMarkdown
+                                remarkPlugins={[remarkGfm]}
+                                components={assistantMarkdownComponents}
+                              >
                                 {message.content}
                               </ReactMarkdown>
                             </div>
