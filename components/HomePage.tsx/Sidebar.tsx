@@ -61,13 +61,13 @@ export default function Sidebar({
     .toUpperCase();
 
   return (
-    <div className="relative z-30 h-full w-[72px] shrink-0">
+    <div className="relative z-30 h-full w-[88px] shrink-0">
       <aside
         onMouseEnter={() => {
           if (window.matchMedia("(min-width: 768px)").matches) setIsExpanded(true);
         }}
         onMouseLeave={() => setIsExpanded(false)}
-        className={`absolute inset-y-0 left-0 flex h-full w-[72px] flex-col items-center overflow-hidden border-r border-white/[0.07] bg-[#090a10] py-4 transition-[width,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`absolute inset-y-0 left-0 flex h-full w-[88px] flex-col items-center overflow-hidden border-r border-white/[0.07] bg-[#090a10] py-4 transition-[width,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isExpanded ? "md:w-60 md:shadow-[12px_0_32px_rgba(0,0,0,0.38)]" : ""
         }`}
       >
@@ -106,11 +106,11 @@ export default function Sidebar({
                 onClick={() => onSelectFilter(id)}
                 aria-current={selected ? "page" : undefined}
                 title={label}
-                className={`relative mx-auto flex h-10 w-10 shrink-0 items-center justify-center gap-3 overflow-hidden rounded-xl px-0 transition-colors md:transition-[width,background-color,color] ${
+                className={`relative mx-auto flex h-11 w-11 shrink-0 items-center justify-center gap-3 overflow-hidden rounded-xl px-0 transition-colors md:transition-[width,background-color,color] ${
                   isExpanded ? "md:h-11 md:w-full md:justify-start md:px-3" : ""
                 } ${
                   selected
-                    ? "bg-violet-500/[0.12] text-violet-200 before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-violet-400"
+                    ? "bg-violet-500/[0.12] text-violet-200 before:absolute before:inset-y-2 before:left-1.5 before:w-0.5 before:rounded-full before:bg-violet-400"
                     : "text-slate-400 hover:bg-white/[0.045] hover:text-slate-100"
                 }`}
               >

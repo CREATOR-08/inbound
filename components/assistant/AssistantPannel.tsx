@@ -278,14 +278,14 @@ const suggestions = [
     prompt: "Summarize my inbox",
   },
   {
-    icon: "⚡",
-    label: "Show urgent emails",
-    prompt: "Show my urgent emails",
+    icon: "★",
+    label: "Review high-priority emails",
+    prompt: "Show my high-priority emails and explain what needs attention.",
   },
   {
-    icon: "◉",
-    label: "Find high-priority emails",
-    prompt: "Show high-priority emails",
+    icon: "↗",
+    label: "Prioritize high-priority replies",
+    prompt: "Which high-priority emails should I reply to first?",
   },
   {
     icon: "↗",
