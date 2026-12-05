@@ -523,6 +523,9 @@ export async function fetchEmailBody(
   return {
     body: payload.body,
     body_html: payload.body_html,
+    replies: "replies" in payload && Array.isArray(payload.replies)
+      ? payload.replies as EmailThread["replies"]
+      : [],
   };
 }
 
@@ -690,6 +693,8 @@ export function sendReply(
   emailId: string,
   body: string,
   priority?: "URGENT" | "MED" | "LOW" | null,
+  actionType: "reply" | "forward" = "reply",
+  recipientEmail?: string,
 ) {
   if (!token.trim()) {
     throw new Error("An active Google access token is required.");
@@ -705,7 +710,23 @@ export function sendReply(
       email_id: emailId,
       body,
       priority: priority || null,
+      action_type: actionType,
+      recipient_email: recipientEmail || null,
     }),
+  }).then(async (response) => {
+    const payload: unknown = await response.json();
+    if (
+      typeof payload !== "object" ||
+      payload === null ||
+      !("reply" in payload)
+    ) {
+      throw new Error("The send reply response did not include a persisted reply.");
+    }
+    return payload as {
+      status: "sent" | "forwarded";
+      message_id: string;
+      reply: NonNullable<EmailThread["replies"]>[number];
+    };
   });
 }
 

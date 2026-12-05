@@ -92,6 +92,11 @@ export default function Sidebar({
           aria-label="Email folders"
           className="mt-5 flex w-full flex-1 flex-col items-center gap-2 px-2"
         >
+          <div
+            className={`mb-1 h-px w-8 bg-white/[0.07] transition-[width] md:transition-[width,margin] ${
+              isExpanded ? "md:w-[calc(100%-1.25rem)]" : ""
+            }`}
+          />
           {navItems.map(({ id, label, icon: Icon }) => {
             const selected = currentFilter === id;
             return (

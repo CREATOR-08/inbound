@@ -51,6 +51,8 @@ interface EmailDetailViewProps {
   onCopyReply: () => void;
   onSendReply: () => void;
   onReplyPriorityChange: (priority: "URGENT" | "MED" | "LOW" | null) => void;
+  onReplyActionChange: (actionType: "reply" | "forward") => void;
+  onReplyRecipientChange: (recipientEmail: string) => void;
   calendarEvents: CalendarEventListItem[] | null;
   schedulingEventKeys: Set<string>;
   scheduledEventKeys: Set<string>;
@@ -277,6 +279,8 @@ export default function EmailDetailView({
   onCopyReply,
   onSendReply,
   onReplyPriorityChange,
+  onReplyActionChange,
+  onReplyRecipientChange,
   calendarEvents,
   schedulingEventKeys,
   scheduledEventKeys,
@@ -652,6 +656,48 @@ export default function EmailDetailView({
             )}
           </section>
 
+          {thread.replies && thread.replies.length > 0 ? (
+            <section aria-label="Sent conversation" className="mt-7 space-y-3 border-t border-white/[0.07] pt-6">
+              {thread.replies
+                .slice()
+                .sort((a, b) => new Date(a.sent_at).getTime() - new Date(b.sent_at).getTime())
+                .map((reply) => {
+                  const forwarded = reply.status === "forwarded";
+                  return (
+                    <article
+                      key={reply.id || reply.reply_id}
+                      className="ml-auto max-w-[92%] rounded-2xl border border-violet-400/15 bg-violet-500/[0.055] px-4 py-4 shadow-sm shadow-violet-950/10 sm:max-w-[85%]"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-semibold text-violet-100">
+                            {forwarded ? "Forwarded" : "You"}
+                          </p>
+                          <p className="mt-0.5 break-all text-xs text-slate-500">
+                            To: {reply.recipient_email}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="rounded-full border border-violet-300/15 bg-violet-300/[0.07] px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-violet-200">
+                            {forwarded ? "Forwarded" : "Sent"}
+                          </span>
+                          <time dateTime={reply.sent_at} className="text-[11px] text-slate-500">
+                            {displayDate(reply.sent_at)}
+                          </time>
+                        </div>
+                      </div>
+                      {reply.subject ? (
+                        <p className="mt-3 break-words text-xs font-medium text-slate-300">{reply.subject}</p>
+                      ) : null}
+                      <pre className="mt-3 whitespace-pre-wrap break-words font-sans text-sm leading-7 text-slate-200">
+                        {reply.body}
+                      </pre>
+                    </article>
+                  );
+                })}
+            </section>
+          ) : null}
+
           <div className="mt-8 border-t border-white/[0.07] pt-6">
             {!showReply ? (
               <button
@@ -665,7 +711,31 @@ export default function EmailDetailView({
             ) : (
               <section className="overflow-hidden rounded-2xl border border-white/[0.09] bg-[#101117] shadow-xl shadow-black/10">
                 <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3">
-                  <span className="text-xs font-medium text-slate-300">Reply to {thread.sender}</span>
+                  <div className="flex items-center gap-2">
+                    <select
+                      aria-label="Message action"
+                      value={activeReply?.action_type || "reply"}
+                      onChange={(event) =>
+                        onReplyActionChange(event.target.value as "reply" | "forward")
+                      }
+                      className="rounded-lg border border-white/[0.09] bg-[#171821] px-2.5 py-1.5 text-xs font-medium text-slate-300 outline-none"
+                    >
+                      <option value="reply">Reply</option>
+                      <option value="forward">Forward</option>
+                    </select>
+                    {activeReply?.action_type === "forward" ? (
+                      <input
+                        aria-label="Forward recipient"
+                        type="email"
+                        value={activeReply.recipient_email || ""}
+                        onChange={(event) => onReplyRecipientChange(event.target.value)}
+                        placeholder="recipient@example.com"
+                        className="min-w-0 rounded-lg border border-white/[0.09] bg-[#171821] px-2.5 py-1.5 text-xs text-slate-200 outline-none placeholder:text-slate-600 focus:border-violet-400/40"
+                      />
+                    ) : (
+                      <span className="text-xs text-slate-500">{thread.sender}</span>
+                    )}
+                  </div>
                   <button
                     type="button"
                     onClick={() => { onCloseReply(); setReplyOpenForId(null); }}
@@ -724,11 +794,20 @@ export default function EmailDetailView({
                   <button
                     type="button"
                     onClick={onSendReply}
-                    disabled={isSendingReply || !activeReply?.reply_text.trim()}
+                    disabled={
+                      isSendingReply ||
+                      !activeReply?.reply_text.trim() ||
+                      (activeReply.action_type === "forward" &&
+                        !activeReply.recipient_email?.trim())
+                    }
                     className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {isSendingReply ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                    {isSendingReply ? "Sending…" : "Send"}
+                    {isSendingReply
+                      ? "Sending…"
+                      : activeReply?.action_type === "forward"
+                        ? "Forward"
+                        : "Send"}
                   </button>
                 </div>
               </section>

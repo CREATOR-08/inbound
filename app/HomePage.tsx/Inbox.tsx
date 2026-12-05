@@ -297,6 +297,8 @@ export default function Inbox({
             onCopyReply={() => void emailActions.copyReply()}
             onSendReply={() => void emailActions.sendCurrentReply()}
             onReplyPriorityChange={emailActions.setReplyPriority}
+            onReplyActionChange={emailActions.setReplyAction}
+            onReplyRecipientChange={emailActions.setReplyRecipient}
             calendarEvents={
               emailActions.calendarEventsEmailId === activeThread.id
                 ? emailActions.calendarEvents

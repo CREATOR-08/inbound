@@ -62,6 +62,8 @@ export function useEmailActions({
             subject: email.subject,
             reply_text: "",
             priority: null,
+            action_type: "reply",
+            recipient_email: "",
           },
     );
   }, []);
@@ -75,6 +77,8 @@ export function useEmailActions({
           subject: email.subject,
           reply_text: "",
           priority: null,
+          action_type: "reply",
+          recipient_email: "",
         });
       }
       setDraftingEmailId(email.id);
@@ -149,21 +153,43 @@ export function useEmailActions({
     setSendingEmailId(replyDraft.email_id);
     try {
       const token = await getAccessToken();
-      await sendReply(
+      const result = await sendReply(
         apiBaseUrl,
         token,
         replyDraft.email_id,
         replyDraft.reply_text,
         replyDraft.priority,
+        replyDraft.action_type || "reply",
+        replyDraft.recipient_email,
+      );
+      setEmails((current) =>
+        current.map((email) =>
+          email.id === replyDraft.email_id
+            ? {
+                ...email,
+                replies: [
+                  ...(email.replies || []).filter(
+                    (reply) => reply.reply_id !== result.reply.reply_id,
+                  ),
+                  result.reply,
+                ].sort((a, b) =>
+                  new Date(a.sent_at).getTime() - new Date(b.sent_at).getTime(),
+                ),
+              }
+            : email,
+        ),
       );
       setReplyDraft(null);
-      notify("Reply sent.", "success");
+      notify(
+        result.status === "forwarded" ? "Email forwarded." : "Reply sent.",
+        "success",
+      );
     } catch (error: unknown) {
       notify(getErrorMessage(error, "Unable to send reply."), "error");
     } finally {
       setSendingEmailId(null);
     }
-  }, [apiBaseUrl, getAccessToken, notify, replyDraft]);
+  }, [apiBaseUrl, getAccessToken, notify, replyDraft, setEmails]);
 
   const copyReply = useCallback(async () => {
     if (!replyDraft) return;
@@ -450,6 +476,18 @@ export function useEmailActions({
       setReplyDraft((draft) => (draft ? { ...draft, reply_text: replyText } : draft)),
     setReplyPriority: (priority: "URGENT" | "MED" | "LOW" | null) =>
       setReplyDraft((draft) => (draft ? { ...draft, priority } : draft)),
+    setReplyAction: (actionType: "reply" | "forward") =>
+      setReplyDraft((draft) =>
+        draft
+          ? {
+              ...draft,
+              action_type: actionType,
+              recipient_email: actionType === "reply" ? "" : draft.recipient_email,
+            }
+          : draft,
+      ),
+    setReplyRecipient: (recipientEmail: string) =>
+      setReplyDraft((draft) => (draft ? { ...draft, recipient_email: recipientEmail } : draft)),
     closeReply: () => setReplyDraft(null),
     sendCurrentReply,
     copyReply,

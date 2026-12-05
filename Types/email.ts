@@ -66,6 +66,21 @@ export interface ReplyDraft {
   subject: string;
   reply_text: string;
   priority?: "URGENT" | "MED" | "LOW" | null;
+  action_type?: "reply" | "forward";
+  recipient_email?: string;
+}
+
+export interface EmailReply {
+  id: string;
+  email_id: string;
+  thread_id: string | null;
+  reply_id: string;
+  body: string;
+  recipient_email: string;
+  subject: string | null;
+  status: "sent" | "forwarded" | string;
+  sent_at: string;
+  created_at: string;
 }
 
 export interface ExtractedCalendarEventItem {
@@ -97,4 +112,5 @@ export interface EmailThread {
   suggested_reply?: string;
   calendar_event?: CalendarEventDraft | null;
   is_read?: boolean;
+  replies?: EmailReply[];
 }

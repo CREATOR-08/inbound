@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { EmailThread } from '@/Types/email'
-import { Sparkles, X, Mail, Tag, Flag } from 'lucide-react'
+import { CalendarDays, FileText, Sparkles, X, Mail, Tag, Flag, WandSparkles } from 'lucide-react'
 
 interface RightPaneProps {
   setAiSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>
@@ -73,6 +73,51 @@ export default function RightPane({ setAiSidebarOpen, activeThread }: RightPaneP
               )}
             </div>
           </div>
+
+          {activeThread.reply_outline && activeThread.reply_outline.length > 0 ? (
+            <section className="rounded-xl border border-white/[0.09] bg-[#11131a] p-4 shadow-sm shadow-black/10">
+              <div className="mb-3 flex items-center gap-2 text-violet-300">
+                <FileText size={15} />
+                <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em]">Reply outline</h3>
+              </div>
+              <ol className="space-y-2">
+                {activeThread.reply_outline.map((item, index) => (
+                  <li key={`${index}-${item}`} className="flex gap-3 text-xs leading-relaxed text-slate-300">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-violet-400/15 bg-violet-400/[0.07] text-[10px] font-semibold text-violet-200">
+                      {index + 1}
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
+
+          {activeThread.suggested_reply ? (
+            <section className="rounded-xl border border-violet-400/15 bg-violet-500/[0.045] p-4">
+              <div className="mb-3 flex items-center gap-2 text-violet-200">
+                <WandSparkles size={15} />
+                <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em]">Suggested reply</h3>
+              </div>
+              <p className="text-xs leading-6 text-slate-300">{activeThread.suggested_reply}</p>
+            </section>
+          ) : null}
+
+          {activeThread.calendar_event ? (
+            <section className="rounded-xl border border-white/[0.09] bg-white/[0.02] p-4">
+              <div className="mb-3 flex items-center gap-2 text-sky-300">
+                <CalendarDays size={15} />
+                <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em]">Calendar draft</h3>
+              </div>
+              <p className="text-xs font-semibold text-slate-200">{activeThread.calendar_event.title}</p>
+              <p className="mt-1 text-[11px] text-slate-500">
+                {activeThread.calendar_event.start_time} - {activeThread.calendar_event.end_time}
+              </p>
+              <span className="mt-3 inline-flex rounded-full border border-sky-400/15 bg-sky-400/[0.06] px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-sky-200">
+                {activeThread.calendar_event.status}
+              </span>
+            </section>
+          ) : null}
           <p className="text-xs leading-relaxed text-gray-500">
             Email sync stores message metadata for fast browsing. Draft replies and meeting
             proposals are created only when you request them.
